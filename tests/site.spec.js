@@ -55,43 +55,37 @@ test('doorway editorial introduces Sarthi and shows detailed proof', async ({ pa
   await expect(page.locator('meta[http-equiv="refresh"]')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Enter sarthi.fly' }).first()).toHaveAttribute('href', 'https://sarthi.fly/');
 
-  const figure = page.locator('.engine-figure iframe');
+  const figure = page.locator('.hero-diagram');
   await expect(figure).toBeVisible();
-  await expect(figure).toHaveAttribute('src', '/better/raptor-engine-light.html');
-  await expect(page.locator('.service-card')).toHaveCount(4);
-  await expect(page.locator('.product-card')).toHaveCount(6);
-  await expect(page.locator('.product-card h3')).toHaveText(['FalconOS', 'Fundwise', 'Citadel', 'Noesora', 'Exbridge', 'LastLight']);
-  await expect(page.locator('.product-card img').first()).toHaveAttribute('loading', 'lazy');
-  await expect(page.locator('.product-card img').first()).toHaveAttribute('decoding', 'async');
+  await expect(figure).toHaveAttribute('src', '/assets/raptor-test-stand.webp');
+  await expect(page.locator('.service-panel')).toHaveCount(4);
+  await expect(page.locator('.product-panel')).toHaveCount(6);
+  await expect(page.locator('.product-panel h3')).toHaveText(['FalconOS', 'Fundwise', 'Citadel', 'Noesora', 'Exbridge', 'LastLight']);
+  await expect(page.locator('.product-panel .product-media img').first()).toHaveAttribute('loading', 'lazy');
+  await expect(page.locator('.product-panel .product-media img').first()).toHaveAttribute('decoding', 'async');
 
   await page.getByRole('button', { name: 'Stay here' }).click();
   await expect(page.locator('[data-redirect-status]')).toContainText('You are staying on icandobetter.tech.');
   expect(errors).toEqual([]);
 });
 
-test('doorway carousels move with controls and keyboard', async ({ page }) => {
+test('doorway products and services use simple vertical scroll panels', async ({ page }) => {
   await page.goto('/better/');
   await page.getByRole('button', { name: 'Stay here' }).click();
-
-  const products = page.locator('#products-track');
-  await expect(products).toBeVisible();
-  await page.getByRole('button', { name: 'Next product' }).click();
-  await page.waitForFunction(() => document.querySelector('#products-track').scrollLeft > 100);
-  await expect(page.locator('[data-progress-for="products-track"]')).not.toHaveText('01 / 06');
-
-  const services = page.locator('#services-track');
-  await services.focus();
-  await page.keyboard.press('ArrowRight');
-  await page.waitForFunction(() => document.querySelector('#services-track').scrollLeft > 100);
+  await expect(page.locator('.service-panel')).toHaveCount(4);
+  await expect(page.locator('.product-panel')).toHaveCount(6);
+  await expect(page.locator('.carousel-controls')).toHaveCount(0);
+  await expect(page.locator('[data-carousel]')).toHaveCount(0);
+  await page.locator('#products').scrollIntoViewIfNeeded();
+  await expect(page.getByRole('heading', { name: 'Products.' })).toBeVisible();
 });
 
 test('doorway editorial layout remains responsive', async ({ page }) => {
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/better/');
-    await expect(page.locator('.engine-figure iframe')).toBeVisible();
-    await expect(page.locator('#services-track')).toBeVisible();
-    await expect(page.locator('#products-track')).toBeVisible();
+    await expect(page.locator('.hero-diagram')).toBeVisible();
+    await expect(page.locator('.vertical-panels').first()).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, `doorway horizontal overflow at ${width}px`).toBeLessThanOrEqual(1);
   }

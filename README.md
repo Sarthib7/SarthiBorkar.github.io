@@ -24,7 +24,7 @@ npm run verify
 ```
 
 VERIFIED: This command builds the site, checks Worker host routing, and runs six Playwright tests.
-The browser tests cover the portfolio, responsive layout, keyboard access, carousel movement, redirect cancellation, and the ten-second redirect.
+The browser tests cover the portfolio, responsive layout, keyboard access, vertical scroll panels, redirect cancellation, and the ten-second redirect.
 The viewport checks cover widths of 320, 390, 768, and 1440 pixels.
 Local browser checks use Brave when it exists at `/Applications/Brave Browser.app`.
 
@@ -52,8 +52,8 @@ Treat Cloudflare as the canonical path for `sarthi.fly` until the workflow is ch
 - `src/styles.css`: portfolio visual system and responsive layout.
 - `src/worker.js`: host-based routing for the two domains.
 - `public/better/index.html`: doorway structure and editorial content.
-- `public/better/styles.css`: technical editorial layout, responsive rules, and carousel styling.
-- `public/better/site.js`: carousel controls and cancelable redirect timer.
-- `public/better/raptor-engine-light.html`: light-theme Anatomy Raptor 2 figure from the MIT-licensed Anatomy examples.
+- `public/better/styles.css`: technical editorial layout, responsive rules, and vertical panel styling.
+- `public/better/site.js`: cancelable redirect timer.
+- `public/assets/raptor-test-stand.webp`: plain light-theme Anatomy Raptor 2 background diagram rendered from the MIT-licensed Anatomy example.
 - `public/nftgrok.png`: profile image, favicon source, and brand image.
 - `public/fonts/`: self-hosted fonts and their license files.
