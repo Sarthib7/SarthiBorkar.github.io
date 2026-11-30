@@ -3,7 +3,7 @@
 VERIFIED: The site uses React, Vite, static prerendering, and a Cloudflare Worker for domain routing.
 
 - `sarthi.fly` serves the professional portfolio.
-- `icandobetter.tech` serves the responsive SarthiOS 95 doorway game.
+- `icandobetter.tech` serves the Anatomy editorial doorway.
 - The doorway redirects to `https://sarthi.fly/` after ten seconds unless the visitor interacts.
 
 ## Run locally
@@ -23,8 +23,8 @@ Open `http://127.0.0.1:5173`.
 npm run verify
 ```
 
-VERIFIED: This command builds the site, checks Worker host routing, and runs five Playwright tests.
-The browser tests cover the portfolio, responsive layout, keyboard access, game start, redirect cancellation, and the ten-second redirect.
+VERIFIED: This command builds the site, checks Worker host routing, and runs six Playwright tests.
+The browser tests cover the portfolio, responsive layout, keyboard access, carousel movement, redirect cancellation, and the ten-second redirect.
 The viewport checks cover widths of 320, 390, 768, and 1440 pixels.
 Local browser checks use Brave when it exists at `/Applications/Brave Browser.app`.
 
@@ -51,8 +51,9 @@ Treat Cloudflare as the canonical path for `sarthi.fly` until the workflow is ch
 - `src/projects.js`: selected project data.
 - `src/styles.css`: portfolio visual system and responsive layout.
 - `src/worker.js`: host-based routing for the two domains.
-- `public/better/index.html`: doorway structure and fallback content.
-- `public/better/styles.css`: SarthiOS 95 desktop and responsive game interface.
-- `public/better/game.js`: canvas game, input, dialogue, collision, and redirect timer.
-- `public/nftgrok.png`: profile image, favicon source, and player sprite source.
+- `public/better/index.html`: doorway structure and editorial content.
+- `public/better/styles.css`: technical editorial layout, responsive rules, and carousel styling.
+- `public/better/site.js`: carousel controls and cancelable redirect timer.
+- `public/better/raptor-engine-light.html`: light-theme Anatomy Raptor 2 figure from the MIT-licensed Anatomy examples.
+- `public/nftgrok.png`: profile image, favicon source, and brand image.
 - `public/fonts/`: self-hosted fonts and their license files.

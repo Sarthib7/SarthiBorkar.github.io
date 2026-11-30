@@ -125,13 +125,15 @@ svg {
   width: 32px;
   height: 32px;
   place-items: center;
-  color: var(--paper-strong);
-  background: var(--ink);
+  overflow: hidden;
+  border: 1px solid var(--ink);
+  background: var(--paper-strong);
 }
 
-.brand-mark svg {
-  width: 24px;
-  height: 24px;
+.brand-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .brand-word {

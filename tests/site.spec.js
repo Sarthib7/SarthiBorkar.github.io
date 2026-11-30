@@ -42,50 +42,56 @@ test('portfolio remains usable by keyboard and compact viewports', async ({ page
   await expect(page.locator('main')).toBeFocused();
 });
 
-test('doorway game introduces Sarthi and cancels redirect on interaction', async ({ page }) => {
+test('doorway editorial introduces Sarthi and shows detailed proof', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
 
   await page.goto('/better/');
-  await expect(page).toHaveTitle('You want to do things better? | Sarthi');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('You want to do things better?');
+  await expect(page).toHaveTitle('I can do better tech | Sarthi');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('I can do better tech.');
+  await expect(page.locator('.builder-signature')).toHaveText('Sarthi');
+  await expect(page.locator('body')).not.toContainText('Borkar');
   await expect(page.locator('meta[http-equiv="refresh"]')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Enter sarthi.fly' }).first()).toHaveAttribute('href', 'https://sarthi.fly/');
 
-  const portrait = page.getByRole('img', { name: 'Illustrated portrait of Sarthi' });
-  await expect(portrait).toBeVisible();
-  await expect(portrait).toHaveJSProperty('naturalWidth', 512);
-  await expect(page.locator('.profile-card')).toContainText('Sarthi');
-  await expect(page.locator('.profile-card')).toContainText('5x founder');
-  await expect(page.locator('.profile-card')).not.toContainText('Borkar');
-  await expect(page.getByRole('link', { name: 'Enter sarthi.fly' })).toHaveAttribute('href', 'https://sarthi.fly/');
+  const figure = page.locator('.engine-figure iframe');
+  await expect(figure).toBeVisible();
+  await expect(figure).toHaveAttribute('src', '/better/raptor-engine-light.html');
+  await expect(page.locator('.service-card')).toHaveCount(4);
+  await expect(page.locator('.product-card')).toHaveCount(6);
+  await expect(page.locator('.product-card h3')).toHaveText(['FalconOS', 'Fundwise', 'Citadel', 'Noesora', 'Exbridge', 'LastLight']);
+  await expect(page.locator('.product-card img').first()).toHaveAttribute('loading', 'lazy');
+  await expect(page.locator('.product-card img').first()).toHaveAttribute('decoding', 'async');
 
-  await page.getByRole('button', { name: 'Start game' }).click();
-  await expect(page.locator('[data-start-overlay]')).toBeHidden();
-  await expect(page.locator('[data-dialogue]')).toContainText('Welcome to the build world');
-  await expect(page.locator('[data-redirect-status]')).toContainText('Redirect paused');
-
-  await page.keyboard.press('Space');
-  await expect(page.locator('[data-dialogue]')).toBeHidden();
-  await page.waitForFunction(() => document.fonts.status === 'loaded');
-  const beforeMove = await page.locator('#game-canvas').evaluate(canvas => canvas.toDataURL());
-  await page.keyboard.down('ArrowRight');
-  await page.waitForTimeout(150);
-  await page.keyboard.up('ArrowRight');
-  const afterMove = await page.locator('#game-canvas').evaluate(canvas => canvas.toDataURL());
-  expect(afterMove).not.toBe(beforeMove);
-
-  await page.keyboard.press('Space');
-  await expect(page.locator('[data-dialogue]')).toContainText('Nothing here');
+  await page.getByRole('button', { name: 'Stay here' }).click();
+  await expect(page.locator('[data-redirect-status]')).toContainText('You are staying on icandobetter.tech.');
   expect(errors).toEqual([]);
 });
 
-test('doorway game layout remains responsive', async ({ page }) => {
+test('doorway carousels move with controls and keyboard', async ({ page }) => {
+  await page.goto('/better/');
+  await page.getByRole('button', { name: 'Stay here' }).click();
+
+  const products = page.locator('#products-track');
+  await expect(products).toBeVisible();
+  await page.getByRole('button', { name: 'Next product' }).click();
+  await page.waitForFunction(() => document.querySelector('#products-track').scrollLeft > 100);
+  await expect(page.locator('[data-progress-for="products-track"]')).not.toHaveText('01 / 06');
+
+  const services = page.locator('#services-track');
+  await services.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(() => document.querySelector('#services-track').scrollLeft > 100);
+});
+
+test('doorway editorial layout remains responsive', async ({ page }) => {
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/better/');
-    await expect(page.locator('#game-canvas')).toBeVisible();
-    await expect(page.locator('.touch-controls')).toBeVisible();
+    await expect(page.locator('.engine-figure iframe')).toBeVisible();
+    await expect(page.locator('#services-track')).toBeVisible();
+    await expect(page.locator('#products-track')).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, `doorway horizontal overflow at ${width}px`).toBeLessThanOrEqual(1);
   }

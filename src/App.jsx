@@ -36,7 +36,6 @@ export default function App() {
     <>
       <svg className="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <defs>
-          <symbol id="brand-s" viewBox="0 0 40 40"><path d="M9 19h4v12H9zm9-5h4v17h-4zm9 5h4v12h-4z" fill="currentColor" /><circle cx="11" cy="12" r="2" fill="currentColor" /><circle cx="20" cy="7" r="2" fill="currentColor" /><circle cx="29" cy="12" r="2" fill="currentColor" /></symbol>
           <symbol id="arrow-right" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></symbol>
         </defs>
       </svg>
@@ -44,7 +43,7 @@ export default function App() {
 
       <header className="site-header" id="top">
         <a className="brand" href="#main" aria-label="Sarthiii, home">
-          <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><use href="#brand-s" /></svg></span>
+          <span className="brand-mark" aria-hidden="true"><img src="./nftgrok.png" alt="" width="32" height="32" /></span>
           <span className="brand-word">Sarthiii</span>
         </a>
         <nav className="site-nav" aria-label="Main navigation">
@@ -199,7 +198,7 @@ export default function App() {
 
       <footer className="site-footer">
         <a className="brand" href="#main" aria-label="Sarthiii, return to top">
-          <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><use href="#brand-s" /></svg></span>
+          <span className="brand-mark" aria-hidden="true"><img src="./nftgrok.png" alt="" width="32" height="32" /></span>
           <span className="brand-word">Sarthiii</span>
         </a>
         <p>© 2026 Sarthi. Product engineering, AI systems, Berlin.</p>
