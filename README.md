@@ -1,105 +1,58 @@
-# SarthiBorkar.github.io
+# Sarthiii web
 
-VERIFIED: The website uses React and Vite. See `package.json` for scripts and pinned versions.
-The design source is OpenDesign project `b8088852-4528-4747-aa6e-bf86a60731b5`.
+VERIFIED: The site uses React, Vite, static prerendering, and a Cloudflare Worker for domain routing.
+
+- `sarthi.fly` serves the professional portfolio.
+- `icandobetter.tech` serves the responsive SarthiOS 95 doorway game.
+- The doorway redirects to `https://sarthi.fly/` after ten seconds unless the visitor interacts.
 
 ## Run locally
 
-Use Node.js 22.12 or newer, as required by `package.json`.
+Use Node.js 22.12 or newer.
 
 ```sh
-npm ci --ignore-scripts
+npm ci
 npm run dev
 ```
 
 Open `http://127.0.0.1:5173`.
 
-## Build and preview
-
-```sh
-npm run build
-npm run preview
-```
-
-Open `http://127.0.0.1:4173`.
-VERIFIED: `scripts/prerender.mjs` writes the page content into `dist/index.html`.
-This retains the content and native navigation without JavaScript.
-Vite copies `public/CNAME` and the supplied assets into `dist/`.
-VERIFIED: `.github/workflows/deploy.yml` builds and tests `main` before publishing `dist/` to GitHub Pages.
-Changes to Markdown files alone do not trigger deployment.
-The workflow uses Chromium on Linux. Local checks use Brave when installed.
-
 ## Verify
 
-On this Mac, browser checks use the installed Brave browser:
-
 ```sh
 npm run verify
 ```
 
-For Brave in another location, set `BRAVE_EXECUTABLE_PATH` to its executable path.
-On a machine without Brave, install Playwright's Chromium once:
+VERIFIED: This command builds the site, checks Worker host routing, and runs five Playwright tests.
+The browser tests cover the portfolio, responsive layout, keyboard access, game start, redirect cancellation, and the ten-second redirect.
+The viewport checks cover widths of 320, 390, 768, and 1440 pixels.
+Local browser checks use Brave when it exists at `/Applications/Brave Browser.app`.
+
+## Deploy
+
+Cloudflare deployment requires Wrangler authentication:
 
 ```sh
-npx playwright install chromium
-npm run verify
+npx wrangler login
+npm run deploy
 ```
 
-VERIFIED: `playwright.config.js` starts a separate production preview on port 43187.
-`tests/site.spec.js` checks mobile navigation, automatic workflow motion, cursor response, reduced motion, keyboard access, and content without JavaScript.
-The viewport check covers widths of 320, 390, 768, 1024, and 1440 pixels.
-Browser checks do not verify external booking pages or linked GitHub projects.
+VERIFIED: `wrangler.jsonc` declares custom domains for the apex and `www` forms of `sarthi.fly` and `icandobetter.tech`.
+Cloudflare creates the DNS records and certificates for Worker custom domains.
+Run deployment interactively the first time because existing DNS records can require confirmation.
+
+REPORTED: `.github/workflows/deploy.yml` still deploys the static build to GitHub Pages when `main` changes.
+That workflow does not deploy the Cloudflare Worker.
+Treat Cloudflare as the canonical path for `sarthi.fly` until the workflow is changed.
 
 ## Edit
 
-- `src/App.jsx`: page text and markup.
-- `src/styles.css`: responsive portfolio layout and visual styles.
-- `src/interactions.js`: mobile menu and section navigation, with React lifecycle cleanup.
-- `public/`: supplied images, favicon, and the domain file.
-
-VERIFIED: The earlier `main-index.html`, `index-retro90s.html`, root `CNAME`, and `assets/` remain in the repository.
-
-## Workflow illustration
-
-VERIFIED: `src/WorkflowFigure.jsx` uses the generated `src/workflow-art.svg`.
-Its carriage moves through collection, processing, and delivery automatically. The active tray lifts, and the diagram tilts with the cursor.
-Reduced motion keeps the diagram static. Without JavaScript, the illustration remains visible.
-This is a conceptual workflow illustration, not a performance measurement.
-
-VERIFIED: `scripts/generate-workflow.mjs` imports the installed Anatomy kit.
-With Anatomy installed, regenerate the SVG and styles with:
-
-```sh
-node scripts/generate-workflow.mjs
-```
-
-Set `ANATOMY_ROOT` when the skill is outside `~/.agents/skills/anatomy`.
-The site build uses the committed SVG and does not need the skill installed.
-Anatomy kit styles retain their MIT license in `src/anatomy-LICENSE.txt`.
-
-## Project gallery
-
-VERIFIED: `src/ProjectCarousel.jsx` controls the project gallery.
-On large screens, page scroll moves the cards horizontally when the gallery fits below the header.
-Short screens and phones use native horizontal scrolling with arrow buttons and keyboard controls.
-Reduced motion and no JavaScript retain a static project grid.
-
-VERIFIED: `src/ProjectVisual.jsx` loads the local artwork selected in `src/projects.js`.
-Selected work includes FalconOS, Fundwise, Citadel, Noesora, Exbridge, LastLight, Agentsmith, Kairen DealRail, and IntentVault.
-The covers mix product artwork with conceptual SVG objects. FalconOS, Fundwise, and LastLight use animated Anatomy mechanisms with static reduced-motion views.
-All nine projects share one gallery.
-Regenerate them with the installed Anatomy kit:
-
-```sh
-node scripts/generate-project-art.mjs
-```
-
-The SVGs contain the kit style license. A normal site build does not require Anatomy.
-
-## Portfolio presentation
-
-VERIFIED: `src/portfolio.css` is the final visual layer imported after `src/styles.css`.
-It styles the dark hero, project covers, experience, and contact sections.
-`src/projects.js` holds all nine projects in gallery order.
-LastLight currently links to contact because this session did not establish a public project URL.
-Pull requests run verification. Merging into `main` triggers the Pages deployment workflow.
+- `src/App.jsx`: portfolio text and markup.
+- `src/projects.js`: selected project data.
+- `src/styles.css`: portfolio visual system and responsive layout.
+- `src/worker.js`: host-based routing for the two domains.
+- `public/better/index.html`: doorway structure and fallback content.
+- `public/better/styles.css`: SarthiOS 95 desktop and responsive game interface.
+- `public/better/game.js`: canvas game, input, dialogue, collision, and redirect timer.
+- `public/nftgrok.png`: profile image, favicon source, and player sprite source.
+- `public/fonts/`: self-hosted fonts and their license files.

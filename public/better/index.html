@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10140f">
+  <meta name="description" content="A playable pixel introduction to Sarthi before opening sarthi.fly.">
+  <title>You want to do things better? | Sarthi</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preload" href="/fonts/press-start-2p.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/fonts/vt323.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/nftgrok.png" as="image">
+  <link rel="stylesheet" href="/better/styles.css">
+</head>
+<body>
+  <main class="desktop" aria-labelledby="doorway-title">
+    <section class="intro-panel" aria-label="Introduction">
+      <div class="intro-copy">
+        <h1 id="doorway-title">You want to do things better?</h1>
+        <p>Good. So does Sarthi. Step into the small build world, or go straight to the working proof.</p>
+      </div>
+      <figure class="profile-card">
+        <img src="/nftgrok.png" alt="Illustrated portrait of Sarthi" width="512" height="512">
+        <figcaption>
+          <strong>Sarthi</strong>
+          <span>builder / 5x founder</span>
+        </figcaption>
+      </figure>
+      <div class="doorway-actions" aria-label="Doorway actions">
+        <a class="enter-link" href="https://sarthi.fly/">Enter sarthi.fly</a>
+        <button class="keep-playing" type="button" data-keep-playing>Keep playing</button>
+      </div>
+      <p class="redirect-status" data-redirect-status aria-live="polite">Redirecting in 10 seconds. Interact to keep playing.</p>
+    </section>
+
+    <section class="computer" aria-label="SarthiOS playable desktop">
+      <div class="desktop-bar" aria-hidden="true">
+        <span>SarthiOS 95</span>
+        <span>BUILD 10.10</span>
+      </div>
+      <div class="game-window">
+        <div class="window-title" aria-hidden="true">
+          <span>BETTER.EXE</span>
+          <span>● ● ●</span>
+        </div>
+        <div class="screen-wrap">
+          <canvas id="game-canvas" width="360" height="240" tabindex="0" aria-describedby="game-help">
+            Your browser does not support canvas. Use the enter link to open sarthi.fly.
+          </canvas>
+          <div class="start-overlay" data-start-overlay>
+            <strong>SARTHIII</strong>
+            <span>Press Enter to start</span>
+            <button type="button" data-start-game>Start game</button>
+          </div>
+          <div class="dialogue" data-dialogue hidden aria-live="polite"></div>
+        </div>
+        <p id="game-help" class="game-help">Move with arrows or WASD. Press Space or E near a sign. Touch controls work on phones.</p>
+        <div class="touch-controls" aria-label="Touch game controls">
+          <div class="dpad">
+            <button type="button" data-move="up" aria-label="Move up">▲</button>
+            <button type="button" data-move="left" aria-label="Move left">◀</button>
+            <button type="button" data-move="down" aria-label="Move down">▼</button>
+            <button type="button" data-move="right" aria-label="Move right">▶</button>
+          </div>
+          <button class="action-button" type="button" data-action aria-label="Interact">A</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <noscript><p class="noscript-note">JavaScript is off. Use the enter link to open sarthi.fly.</p></noscript>
+  <script type="module" src="/better/game.js"></script>
+</body>
+</html>

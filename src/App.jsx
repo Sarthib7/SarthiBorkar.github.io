@@ -1,189 +1,214 @@
-import { useEffect } from 'react';
-import { initializeInteractions } from './interactions.js';
-import WorkflowFigure from './WorkflowFigure.jsx';
-import ProjectCarousel from './ProjectCarousel.jsx';
-import ProjectVisual from './ProjectVisual.jsx';
 import { projects } from './projects.js';
 
-export default function App() {
-  useEffect(initializeInteractions, []);
+function ArrowIcon() {
+  return <svg className="icon" aria-hidden="true"><use href="#arrow-right" /></svg>;
+}
 
+function BuildMap() {
+  return (
+    <svg className="build-map" viewBox="0 0 560 300" aria-hidden="true">
+      <path className="map-grid" d="M40 60H520M40 120H520M40 180H520M40 240H520M100 36V264M200 36V264M300 36V264M400 36V264M500 36V264" />
+      <path className="map-route" d="M74 220C132 190 158 178 205 154C258 127 296 119 346 96C398 72 432 62 490 48" />
+      <g className="map-node">
+        <rect x="34" y="202" width="96" height="42" />
+        <text x="82" y="228">IDEA</text>
+      </g>
+      <g className="map-node">
+        <rect x="160" y="140" width="108" height="42" />
+        <text x="214" y="166">SCOPE</text>
+      </g>
+      <g className="map-node">
+        <rect x="306" y="82" width="124" height="42" />
+        <text x="368" y="108">PROTOTYPE</text>
+      </g>
+      <g className="map-node map-node-final">
+        <rect x="438" y="28" width="92" height="42" />
+        <text x="484" y="54">SHIP</text>
+      </g>
+      <path className="map-measure" d="M35 270H529M35 264V276M529 264V276" />
+      <text className="map-note" x="282" y="288">ONE CLEAR PATH, MEASURED IN WORKING SOFTWARE</text>
+    </svg>
+  );
+}
+
+export default function App() {
   return (
     <>
-<svg className="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <defs>
-    <symbol id="brand-s" viewBox="0 0 40 40"><path d="M9 19h4v12H9zm9-5h4v17h-4zm9 5h4v12h-4z" fill="currentColor"/><circle cx="11" cy="12" r="2" fill="currentColor"/><circle cx="20" cy="7" r="2" fill="currentColor"/><circle cx="29" cy="12" r="2" fill="currentColor"/></symbol>
-    <symbol id="arrow-right" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
-    <symbol id="arrow-left" viewBox="0 0 24 24"><path d="M20 12H4m6-6-6 6 6 6"/></symbol>
-    <symbol id="arrow-down" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"/></symbol>
-    <symbol id="arrow-up" viewBox="0 0 24 24"><path d="M12 20V4m-6 6 6-6 6 6"/></symbol>
-    <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
-    <symbol id="chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
-    <symbol id="path" viewBox="0 0 24 24"><path d="M4 19h5v-7h6V5h5M16 2l4 3-4 3"/><rect x="2" y="17" width="4" height="4"/></symbol>
-    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v2"/></symbol>
-    <symbol id="payment" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 10h18M7 15h4m6 0h1"/></symbol>
-    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
-    <symbol id="pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2"/></symbol>
-    <symbol id="menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
-    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
-  </defs>
-</svg>
-<a className="skip-link" href="#main">Skip to content</a>
+      <svg className="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <symbol id="brand-s" viewBox="0 0 40 40"><path d="M9 19h4v12H9zm9-5h4v17h-4zm9 5h4v12h-4z" fill="currentColor" /><circle cx="11" cy="12" r="2" fill="currentColor" /><circle cx="20" cy="7" r="2" fill="currentColor" /><circle cx="29" cy="12" r="2" fill="currentColor" /></symbol>
+          <symbol id="arrow-right" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></symbol>
+        </defs>
+      </svg>
+      <a className="skip-link" href="#main">Skip to content</a>
 
-<header className="site-header" id="top">
-  <div className="container header-row">
-    <a className="brand" href="#main" aria-label="Sarthiii, home">
-      <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><use href="#brand-s"/></svg></span>
-      <span className="brand-word">Sarthiii</span>
-    </a>
-    <button className="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Open navigation" hidden>
-      <svg className="icon" aria-hidden="true"><use href="#menu"/></svg>
-    </button>
-    <nav className="site-nav" aria-label="Main navigation">
-      <div className="nav-links" id="nav-links">
-        <a className="nav-link" href="#services">Services</a>
-        <a className="nav-link" href="#work">Selected work</a>
-        <a className="nav-link" href="#about">Experience</a>
-        <a className="nav-link mobile-book" href="https://cal.com/sarthi">Book a call <span className="sr-only">on Cal.com</span></a>
-      </div>
-    </nav>
-    <a className="button button-outline header-book" href="https://cal.com/sarthi">Book a call <svg className="icon" aria-hidden="true"><use href="#external"/></svg><span className="sr-only">on Cal.com</span></a>
-  </div>
-</header>
+      <header className="site-header" id="top">
+        <a className="brand" href="#main" aria-label="Sarthiii, home">
+          <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><use href="#brand-s" /></svg></span>
+          <span className="brand-word">Sarthiii</span>
+        </a>
+        <nav className="site-nav" aria-label="Main navigation">
+          <a href="#services">Services</a>
+          <a href="#work">Work</a>
+          <a href="#experience">Experience</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <a className="header-action" href="https://cal.com/sarthi">Start a build</a>
+      </header>
 
-<main id="main" tabIndex={-1}>
-  <section className="hero" aria-labelledby="hero-title">
-    <div className="container">
-      <div className="od-grid hero-grid">
-        <div className="od-stack hero-intro">
-          <p className="hero-signature">Sarthi Borkar</p>
-          <h1 id="hero-title"><span>Building for</span><span className="hero-title-serif">agents &amp; people.</span></h1>
-          <p className="hero-copy">I turn ideas into working AI and payment products, from the first prototype to the details people use every day.</p>
-          <div className="od-cluster hero-actions">
-            <a className="button button-primary" href="https://cal.com/sarthi">Discuss a project <svg className="icon" aria-hidden="true"><use href="#external"/></svg><span className="sr-only">on Cal.com</span></a>
-            <a className="text-link" href="#work">View selected work <svg className="icon" aria-hidden="true"><use href="#arrow-down"/></svg></a>
+      <main id="main" tabIndex={-1}>
+        <section className="hero" aria-labelledby="hero-title">
+          <div className="hero-grid">
+            <div className="hero-copy">
+              <h1 id="hero-title">AI products, agent payments, and tools built to ship.</h1>
+              <p className="hero-lede">I am Sarthi. I design and engineer practical systems for teams that need working software, clear scope, and momentum after the first prototype.</p>
+              <div className="hero-actions" role="group" aria-label="Primary actions">
+                <a className="button button-primary" href="https://cal.com/sarthi">Discuss a build <ArrowIcon /></a>
+                <a className="button button-secondary" href="#work">See the proof</a>
+              </div>
+              <ul className="hero-facts" aria-label="Profile facts">
+                <li>Product engineering</li>
+                <li>AI systems</li>
+                <li>Agent payments</li>
+                <li>Berlin, Germany</li>
+              </ul>
+            </div>
+
+            <aside className="build-proof" aria-label="Current build profile">
+              <div className="proof-topline"><span>CURRENT BUILD</span><span>REV 2026.11</span></div>
+              <BuildMap />
+              <dl className="proof-list">
+                <div><dt>Current role</dt><dd>Head of Product, RouterLabs</dd></div>
+                <div><dt>Founder history</dt><dd>5x founder</dd></div>
+                <div><dt>Build focus</dt><dd>AI systems and agent payment infrastructure</dd></div>
+              </dl>
+            </aside>
           </div>
-          <div className="od-cluster hero-skills" aria-label="Services"><span>AI SYSTEMS</span><span>PRODUCT ENGINEERING</span><span>AGENT PAYMENTS</span></div>
-        </div>
-        <div className="hero-visual"><WorkflowFigure /></div>
-      </div>
-      <div className="hero-bottom">
-        <a className="scroll-hint" href="#services"><svg className="icon" aria-hidden="true"><use href="#arrow-down"/></svg> BUILT WITH PURPOSE</a>
-        <p>Independent work. Open to client projects and engineering roles.</p>
-        <span className="chapter-number" aria-hidden="true">BERLIN, DE</span>
-      </div>
-    </div>
-  </section>
+        </section>
 
-  <section className="discipline-strip" aria-label="Areas of work">
-    <div className="container discipline-row"><span>AI systems</span><span>Agent payments</span><span>Product engineering</span><span>Berlin, Germany</span></div>
-  </section>
-
-  <section className="section services" id="services" aria-labelledby="services-title">
-    <div className="container">
-      <div className="section-heading" data-reveal>
-        <h2 id="services-title">What I build.</h2>
-      </div>
-      <div className="od-grid services-grid">
-        <article className="service-card service-card-blue" data-reveal>
-          <div className="service-top"><span className="eyebrow">01 / AI SOLUTIONS</span><span className="service-symbol" aria-hidden="true"><svg className="icon"><use href="#chip"/></svg></span></div>
-          <h3>AI automation</h3>
-          <p>Document workflows and internal tools connected to your systems.</p>
-        </article>
-        <article className="service-card service-card-sky" data-reveal>
-          <div className="service-top"><span className="eyebrow">02 / PRIVATE AI</span><span className="service-symbol" aria-hidden="true"><svg className="icon"><use href="#lock"/></svg></span></div>
-          <h3>Private AI</h3>
-          <p>Search company knowledge with control over access and hosting.</p>
-        </article>
-        <article className="service-card service-card-yellow" data-reveal>
-          <div className="service-top"><span className="eyebrow">03 / AGENT PAYMENTS<br />&amp; STABLECOINS</span><span className="service-symbol" aria-hidden="true"><svg className="icon"><use href="#payment"/></svg></span></div>
-          <h3>Agent payments</h3>
-          <p>Paid tools for agents, stablecoin settlement, and transaction records.</p>
-        </article>
-        <article className="service-card" data-reveal>
-          <div className="service-top"><span className="eyebrow">04 / CONSULTING</span><span className="service-symbol" aria-hidden="true"><svg className="icon"><use href="#path"/></svg></span></div>
-          <h3>Technical consulting</h3>
-          <p>A clear technical scope and a practical plan for your next build.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section className="work-section" id="work" aria-labelledby="work-title">
-    <div className="work-stage" id="work-stage">
-      <div className="container">
-        <div className="section-heading">
-          <h2 id="work-title">Selected work<span className="heading-period">.</span></h2>
-        </div>
-        <ProjectCarousel>
-          {projects.map((project, index) => (
-            <article className="work-card" key={project.name} aria-labelledby={`project-${index}`}>
-              <div className={`work-art work-art-${project.color} work-art--${project.variant}`} aria-hidden="true">
-                <span className="art-corner">{project.category}</span>
-                <ProjectVisual src={project.media} variant={project.variant} />
-                <div className="project-cover-copy"><span className="project-cover-label">{project.name}</span><span className="project-cover-subtitle">{project.caption}</span></div>
-                <span className="project-number">{String(index + 1).padStart(2, '0')}</span>
-              </div>
-              <div className="work-body">
-                <div className="work-meta"><span className="work-kind">{project.category}</span>{project.status && <span className="project-status">{project.status}</span>}</div>
-                <h3 id={`project-${index}`}>{project.name}</h3>
-                <p>{project.description}</p>
-                <div className="project-tags" aria-label="Project focus">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
-                <a className="text-link" href={project.url}>{project.linkLabel} <svg className="icon" aria-hidden="true"><use href={project.url.startsWith('#') ? '#arrow-right' : '#external'}/></svg></a>
-              </div>
-            </article>
-          ))}
-        </ProjectCarousel>
-      </div>
-    </div>
-  </section>
-
-  <section className="section about" id="about" aria-labelledby="about-title">
-    <div className="container od-grid about-grid">
-      <div className="od-stack about-intro" data-reveal>
-        <h2 id="about-title">Product-minded.<br />Hands-on.</h2>
-        <p>I build AI and payment products. Head of Product at RouterLabs. Founder of Ironvale.</p>
-        <div className="about-fact"><svg className="icon" aria-hidden="true"><use href="#pin"/></svg> Based in Berlin, Germany</div>
-      </div>
-      <div>
-        <ol className="timeline timeline-current" aria-label="Current roles">
-          <li className="timeline-entry" data-reveal><span className="timeline-date">CURRENT</span><div className="od-stack timeline-body"><h3>Head of Product</h3><a className="timeline-company text-link" href="https://routerlabs.ai">RouterLabs <svg className="icon" aria-hidden="true"><use href="#external"/></svg></a></div></li>
-          <li className="timeline-entry" data-reveal><span className="timeline-date">CURRENT</span><div className="od-stack timeline-body"><h3>Founder</h3><span className="timeline-company">Ironvale</span></div></li>
-        </ol>
-        <details className="experience-archive">
-          <summary>More experience <span className="chapter-count">08</span><svg className="icon" aria-hidden="true"><use href="#plus"/></svg></summary>
-          <ol className="timeline" aria-label="More experience and education">
-            <li className="timeline-entry"><span className="timeline-date">2025-present</span><div className="od-stack timeline-body"><h3>Agentic Engineer &amp; DevRel</h3><span className="timeline-company">Masumi Network</span><p>Developer tools and payment infrastructure for AI agents, with DevRel across Masumi and Sokosumi.</p></div></li>
-            <li className="timeline-entry"><span className="timeline-date">2025-present</span><div className="od-stack timeline-body"><h3>DeFi Efficiency Researcher</h3><span className="timeline-company">DoubleZero</span><p>Research into protocol optimization, scalability, and DeFi infrastructure efficiency.</p></div></li>
-            <li className="timeline-entry"><span className="timeline-date">2025</span><div className="od-stack timeline-body"><h3>Events Lead</h3><span className="timeline-company">Bitget Builder</span><p>Community events and sponsorship coordination across Europe.</p></div></li>
-            <li className="timeline-entry"><span className="timeline-date">2024-2025</span><div className="od-stack timeline-body"><h3>Head of Operations</h3><span className="timeline-company">dxb.care</span><p>Concierge operations and client communication for blockchain investors.</p></div></li>
-            <li className="timeline-entry"><span className="timeline-date">2024-2025</span><div className="od-stack timeline-body"><h3>Full Stack Web3 Developer</h3><span className="timeline-company">FeeFlex Labs</span><p>Decentralized applications and Web3 infrastructure.</p></div></li>
-            <li className="timeline-entry"><span className="timeline-date">2023-2024</span><div className="od-stack timeline-body"><h3>Developer Advocate</h3><span className="timeline-company">Router Protocol</span><p>Workshops and developer onboarding for cross-chain DeFi.</p></div></li>
-            <li className="timeline-entry"><span className="timeline-date">2023</span><div className="od-stack timeline-body"><h3>Ambassador Developer</h3><span className="timeline-company">Push Protocol</span><p>Application development and education around blockchain communication.</p></div></li>
-            <li className="timeline-entry"><span className="timeline-date">2023</span><div className="od-stack timeline-body"><h3>Blockchain Academy Graduate</h3><span className="timeline-company">Polkadot Blockchain Academy</span><p>Intensive blockchain development education.</p></div></li>
+        <section className="process-strip" aria-label="How builds move">
+          <ol>
+            <li><span>01</span>Scope the useful thing</li>
+            <li><span>02</span>Prototype the risky part</li>
+            <li><span>03</span>Ship the working system</li>
+            <li><span>04</span>Measure, refine, repeat</li>
           </ol>
-        </details>
-      </div>
-    </div>
-  </section>
+        </section>
 
-  <aside className="working-note"><div className="container"><p className="working-note-title">A product partner.<br />An engineer on the details.</p><div><p>For a focused build, a technical collaboration, or an engineering role.</p><div className="working-note-links"><a className="text-link" href="https://github.com/Sarthib7">GitHub <svg className="icon" aria-hidden="true"><use href="#external"/></svg></a><a className="text-link" href="https://www.linkedin.com/in/sarthib7/">LinkedIn <svg className="icon" aria-hidden="true"><use href="#external"/></svg></a><a className="text-link" href="https://cal.com/sarthi">Talk with me <svg className="icon" aria-hidden="true"><use href="#external"/></svg></a></div></div></div></aside>
+        <section className="section services" id="services" aria-labelledby="services-title">
+          <div className="section-heading">
+            <h2 id="services-title">Capabilities for working products.</h2>
+            <p>Each engagement starts with one useful outcome, then moves through the technical details that make it real.</p>
+          </div>
+          <div className="service-list">
+            <article className="service-row">
+              <span className="service-index">01</span>
+              <h3>AI automation</h3>
+              <p>Document workflows and internal tools connected to your systems.</p>
+              <span className="service-output">Workflow tools</span>
+            </article>
+            <article className="service-row">
+              <span className="service-index">02</span>
+              <h3>Private AI</h3>
+              <p>Search company knowledge with control over access and hosting.</p>
+              <span className="service-output">Private knowledge systems</span>
+            </article>
+            <article className="service-row">
+              <span className="service-index">03</span>
+              <h3>Agent payments</h3>
+              <p>Paid tools for agents, stablecoin settlement, and transaction records.</p>
+              <span className="service-output">Payment rails</span>
+            </article>
+            <article className="service-row">
+              <span className="service-index">04</span>
+              <h3>Product engineering</h3>
+              <p>Interface, data, integration, deployment, and the details between prototype and production.</p>
+              <span className="service-output">Working software</span>
+            </article>
+          </div>
+        </section>
 
-  <section className="section contact" id="contact" aria-labelledby="contact-title">
-    <div className="container od-grid contact-grid" data-reveal>
-      <div><h2 id="contact-title"><span>Start with</span><span>one clear</span><span>priority.</span></h2></div>
-      <div className="od-stack contact-copy"><p>Have a project or an engineering role in mind? Let’s talk.</p><a className="button button-primary" href="https://cal.com/sarthi">Discuss a project <svg className="icon" aria-hidden="true"><use href="#external"/></svg><span className="sr-only">on Cal.com</span></a><span className="booking-destination">cal.com/sarthi</span></div>
-    </div>
-  </section>
-</main>
+        <section className="section work" id="work" aria-labelledby="work-title">
+          <div className="section-heading section-heading-split">
+            <div>
+              <h2 id="work-title">Selected builds.</h2>
+              <p>Six projects across agent infrastructure, shared finance, developer context, robotics, and multiplayer systems.</p>
+            </div>
+            <a className="text-link" href="https://github.com/Sarthib7">GitHub profile <ArrowIcon /></a>
+          </div>
+          <div className="project-grid">
+            {projects.map(project => (
+              <article className="project-card" key={project.name}>
+                <div className="project-media">
+                  <img src={project.media} alt="" width={project.width} height={project.height} loading="lazy" decoding="async" fetchPriority="low" />
+                </div>
+                <div className="project-content">
+                  <div className="project-meta"><span>{project.category}</span><span>{project.status}</span></div>
+                  <h3>{project.name}</h3>
+                  <p>{project.description}</p>
+                  <div className="project-tags" role="list" aria-label={`${project.name} focus areas`}>{project.tags.map(tag => <span role="listitem" key={tag}>{tag}</span>)}</div>
+                  <a className="text-link" href={project.url}>{project.linkLabel} <ArrowIcon /></a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
 
-<footer className="site-footer">
-  <div className="container footer-row">
-    <a className="brand" href="#main" aria-label="Sarthiii, return to top"><span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><use href="#brand-s"/></svg></span><span className="brand-word">Sarthiii</span></a>
-    <div className="od-field footer-meta"><span>© 2026 Sarthi Borkar</span><span>Product engineering. AI systems. Berlin.</span></div>
-    <div className="od-cluster footer-links"><a className="text-link" href="https://github.com/Sarthib7">GitHub <svg className="icon" aria-hidden="true"><use href="#external"/></svg></a><a className="text-link" href="https://x.com/sarthib7" aria-label="Sarthi on X">X <svg className="icon" aria-hidden="true"><use href="#external"/></svg></a><a className="text-link" href="#main">Back to top <svg className="icon" aria-hidden="true"><use href="#arrow-up"/></svg></a></div>
-  </div>
-</footer>
+        <section className="section experience" id="experience" aria-labelledby="experience-title">
+          <div className="section-heading">
+            <h2 id="experience-title">Product-minded. Hands-on.</h2>
+            <p>Current work spans product leadership, founder work, AI agent infrastructure, and payment systems.</p>
+          </div>
+          <div className="experience-grid">
+            <ol className="timeline timeline-current" aria-label="Current roles">
+              <li><span className="timeline-date">CURRENT</span><div><h3>Head of Product</h3><a href="https://routerlabs.ai">RouterLabs</a></div></li>
+              <li><span className="timeline-date">FOUNDER</span><div><h3>5x founder</h3><span>Across five ventures</span></div></li>
+              <li><span className="timeline-date">2025–PRESENT</span><div><h3>Agentic Engineer &amp; DevRel</h3><span>Masumi Network</span><p>Developer tools and payment infrastructure for AI agents.</p></div></li>
+              <li><span className="timeline-date">2025–PRESENT</span><div><h3>DeFi Efficiency Researcher</h3><span>DoubleZero</span><p>Research into protocol optimization and DeFi infrastructure efficiency.</p></div></li>
+            </ol>
+            <aside className="experience-note">
+              <h3>What teams get.</h3>
+              <p>Someone who can frame the product decision, write the implementation plan, build the first version, and stay honest about what is proven.</p>
+              <details className="experience-archive">
+                <summary>More experience</summary>
+                <ol>
+                  <li><span>2025</span>Events Lead, Bitget Builder</li>
+                  <li><span>2024–2025</span>Head of Operations, dxb.care</li>
+                  <li><span>2024–2025</span>Full Stack Web3 Developer, FeeFlex Labs</li>
+                  <li><span>2023–2024</span>Developer Advocate, Router Protocol</li>
+                  <li><span>2023</span>Polkadot Blockchain Academy Graduate</li>
+                </ol>
+              </details>
+            </aside>
+          </div>
+        </section>
+
+        <section className="section contact" id="contact" aria-labelledby="contact-title">
+          <div className="contact-panel">
+            <div>
+              <h2 id="contact-title">Have something worth building?</h2>
+              <p>Bring the rough idea, the broken workflow, or the system that needs to become real. We can scope the next useful step in one call.</p>
+            </div>
+            <div className="contact-actions">
+              <a className="button button-primary" href="https://cal.com/sarthi">Discuss a build <ArrowIcon /></a>
+              <span>cal.com/sarthi</span>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <a className="brand" href="#main" aria-label="Sarthiii, return to top">
+          <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><use href="#brand-s" /></svg></span>
+          <span className="brand-word">Sarthiii</span>
+        </a>
+        <p>© 2026 Sarthi. Product engineering, AI systems, Berlin.</p>
+        <div className="footer-links">
+          <a href="https://github.com/Sarthib7">GitHub</a>
+          <a href="https://www.linkedin.com/in/sarthib7/">LinkedIn</a>
+          <a href="https://x.com/sarthib7">X</a>
+        </div>
+      </footer>
     </>
   );
 }
