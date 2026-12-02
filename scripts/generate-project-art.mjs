@@ -30,6 +30,101 @@ const PALETTE = {
   '--anatomy-weight': '.7px',
 };
 
+
+function interactiveScript(config) {
+  const json = JSON.stringify(config);
+  return `<script><![CDATA[(() => {
+    const cfg = ${json};
+    const root = document.documentElement;
+    const part = root.querySelector(cfg.selector);
+    if (!part) return;
+    const view = root.ownerDocument.defaultView;
+    const still = view.matchMedia('(prefers-reduced-motion: reduce)');
+    let x = 0;
+    let target = 0;
+    let frame = 0;
+    let last = 0;
+    let clock = 0;
+    let visible = false;
+    let touring = !still.matches;
+    let idleTimer = 0;
+    const clamp = value => Math.max(0, Math.min(1, value));
+    const describe = value => {
+      const percent = Math.round(clamp(value) * 100);
+      root.setAttribute('aria-valuenow', String(percent));
+      root.setAttribute('aria-valuetext', cfg.label + ': ' + percent + ' percent');
+    };
+    const write = () => {
+      if (x < 0.001) part.removeAttribute('transform');
+      else part.setAttribute('transform', 'translate(' + (cfg.dx * x).toFixed(2) + ' ' + (cfg.dy * x).toFixed(2) + ')');
+    };
+    const tick = now => {
+      const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60;
+      last = now;
+      if (touring) {
+        clock += dt;
+        target = (Math.sin(clock * cfg.speed) + 1) / 2;
+      }
+      x = still.matches ? target : x + (target - x) * (1 - Math.exp(-dt / 0.22));
+      if (Math.abs(x - target) < 0.001) x = target;
+      write();
+      const settled = !touring && x === target;
+      frame = visible && !settled ? view.requestAnimationFrame(tick) : 0;
+    };
+    const run = () => {
+      if (!frame && visible) {
+        last = 0;
+        frame = view.requestAnimationFrame(tick);
+      }
+    };
+    const takeOver = value => {
+      touring = false;
+      target = clamp(value);
+      describe(target);
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        touring = !still.matches;
+        clock = 0;
+        run();
+      }, 3600);
+      run();
+    };
+    const fraction = event => {
+      const rect = root.getBoundingClientRect();
+      return clamp((event.clientX - rect.left) / Math.max(1, rect.width));
+    };
+    root.setAttribute('tabindex', '0');
+    root.setAttribute('role', 'slider');
+    root.setAttribute('aria-label', cfg.label + ': move horizontally or use arrow keys');
+    root.setAttribute('aria-valuemin', '0');
+    root.setAttribute('aria-valuemax', '100');
+    root.style.cursor = 'ew-resize';
+    root.style.touchAction = 'pan-y';
+    describe(0);
+    root.addEventListener('pointermove', event => takeOver(fraction(event)));
+    root.addEventListener('pointerdown', event => {
+      root.setPointerCapture?.(event.pointerId);
+      takeOver(fraction(event));
+    });
+    root.addEventListener('keydown', event => {
+      const step = event.shiftKey ? 0.25 : 0.08;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') takeOver(target - step);
+      else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') takeOver(target + step);
+      else if (event.key === 'Home') takeOver(0);
+      else if (event.key === 'End') takeOver(1);
+      else return;
+      event.preventDefault();
+    });
+    new IntersectionObserver(entries => {
+      visible = entries[entries.length - 1].isIntersecting;
+      if (visible) run();
+    }, { rootMargin: '120px 0px' }).observe(root);
+    if (still.matches) touring = false;
+    write();
+    run();
+  })()]]></script>`;
+}
+
 function scene({ bounds, bottom = -18, top, label, name, azimuth = 48 }) {
   const P = k.fitProjection(k.boxCorners(bounds, bottom, top), WIDTH, HEIGHT, {
     pad: 28,
@@ -52,7 +147,7 @@ function scene({ bounds, bottom = -18, top, label, name, azimuth = 48 }) {
   const topLine = (x1, y1, x2, y2, z, tone = 'lo') => {
     parts.push(k.lineSvg(k.lineOnTop([x1, y1], [x2, y2], z, P), { tone, free: true }));
   };
-  const emit = (motion = '') => {
+  const emit = (motion = '', interaction = null) => {
     let svg = k.figureSvg({
       width: WIDTH,
       height: HEIGHT,
@@ -61,6 +156,7 @@ function scene({ bounds, bottom = -18, top, label, name, azimuth = 48 }) {
       standalone: 'light',
       className: `project-object project-object-${name}`,
     });
+    if (interaction) svg = svg.replace('</svg>', `${interactiveScript(interaction)}</svg>`);
     const vars = Object.entries(PALETTE).map(([key, value]) => `${key}:${value}`).join(';');
     const openTagEnd = svg.indexOf('>');
     svg = `${svg.slice(0, openTagEnd)} style="${vars}"${svg.slice(openTagEnd)}`;
@@ -102,9 +198,10 @@ function citadel() {
     { z: 4, y: -32, pull: 15, lit: false },
     { z: 32, y: -32, pull: 15, lit: true },
     { z: 60, y: -32, pull: 15, lit: false },
-    { z: 88, y: -21, pull: 26, lit: false },
+    { z: 88, y: -32, pull: 26, lit: false },
   ];
   for (const [index, drawer] of drawers.entries()) {
+    if (index === 3) parts.push('<g class="moving archive-drawer">');
     const y = drawer.y;
     const front = y + 67;
     const frontTone = drawer.lit ? 'hi' : 'mid';
@@ -127,6 +224,7 @@ function citadel() {
     box(-18, front + 2, 36, 2, drawer.z + 14, 3, 'lo');
     closed(-16, front + 1.9, 32, 2, drawer.z + 16, 'faint');
     dots3([[-77, front + 0.8, drawer.z + 10], [77, front + 0.8, drawer.z + 10]], 'hi', 0.55);
+    if (index === 3) parts.push('</g>');
     if (index === 3) {
       // Rails beneath the extended drawer show how it slides from the case.
       box(-78, -30, 4, 72, drawer.z - 2, 2, 'hi');
@@ -136,7 +234,8 @@ function citadel() {
   // Cabinet top and corner fasteners finish the case.
   box(-106, -43, 212, 90, 124, 6, 'mid');
   dots3([[-98, -35, 130], [98, -35, 130], [-98, 39, 130], [98, 39, 130]], 'hi');
-  emit();
+  const a = k.iso([0, 0, 0], g.P), b = k.iso([0, 20, 0], g.P);
+  emit('', { selector: '.archive-drawer', dx: b[0] - a[0], dy: b[1] - a[1], label: 'Archive drawer travel', speed: 0.7 });
 }
 
 function kairen() {
@@ -238,6 +337,7 @@ function intentVault() {
   box(-84, -39, 168, 5, 6, 72, 'faint');
 
   for (const [row, z] of [12, 34, 56].entries()) {
+    if (row === 1) parts.push('<g class="moving compute-sled">');
     box(-78, -32, 156, 67, z, 13, row === 1 ? 'hi' : 'mid', row === 1);
     box(-73, 30, 146, 9, z + 2, 8, row === 1 ? 'hi' : 'lo', row === 1);
     // Vents are short solid slots, each tied to the face of its sled.
@@ -247,6 +347,7 @@ function intentVault() {
     box(-66, 37, 20, 2, z + 3, 4, 'faint');
     box(46, 37, 20, 2, z + 3, 4, 'faint');
     dots3([[-68, 40, z + 10], [68, 40, z + 10]], 'hi', 0.54);
+    if (row === 1) parts.push('</g>');
   }
 
   // Two blank tamper bars cross the service seam. Their tabs rest on the cabinet face.
@@ -271,7 +372,8 @@ function intentVault() {
   for (const x of [-76, 67]) box(x, -42, 9, 8, 84, 5, 'mid');
   box(-82, -46, 164, 5, 89, 5, 'lo');
   dots3([[-78, -40, 94], [78, -40, 94], [-78, -2, 94], [78, -2, 94]], 'hi', 0.55);
-  emit();
+  const a = k.iso([0, 0, 0], g.P), b = k.iso([0, 18, 0], g.P);
+  emit('', { selector: '.compute-sled', dx: b[0] - a[0], dy: b[1] - a[1], label: 'Compute sled travel', speed: 0.65 });
 }
 
 function agentsmith() {
@@ -396,7 +498,7 @@ function falconOS() {
   box(-96, -20, 10, 32, 65, 12, 'hi', true);
   parts.push('</g>');
   const a = k.iso([0, 0, 0], g.P), b = k.iso([180, 0, 0], g.P);
-  emit(`.evidence-gate{animation:evidence-pass 7s ease-in-out infinite}@keyframes evidence-pass{0%,15%,100%{transform:translate(0,0)}50%,65%{transform:translate(${b[0]-a[0]}px,${b[1]-a[1]}px)}}`);
+  emit('', { selector: '.evidence-gate', dx: b[0] - a[0], dy: b[1] - a[1], label: 'Verification gate travel', speed: 0.8 });
 }
 
 function fundwise() {
@@ -428,7 +530,7 @@ function fundwise() {
   for (let i = 0; i < 4; i++) box(-72 + i * 38, 39, 28, 14, 11, 3, 'hi');
   parts.push('</g>');
   const a = k.iso([0, 0, 0], g.P), b = k.iso([0, 14, 0], g.P);
-  emit(`.payout-drawer{animation:shared-settlement 5s ease-in-out infinite}@keyframes shared-settlement{0%,15%,100%{transform:translate(0,0)}45%,65%{transform:translate(${b[0]-a[0]}px,${b[1]-a[1]}px)}}`);
+  emit('', { selector: '.payout-drawer', dx: b[0] - a[0], dy: b[1] - a[1], label: 'Settlement drawer travel', speed: 0.9 });
 }
 
 falconOS();
@@ -469,7 +571,7 @@ function lastLight() {
   box(-54, -27, 8, 8, 41, 5, 'hi', true);
   parts.push('</g>');
   const a = k.iso([0, 0, 0], g.P), b = k.iso([66, 20, 0], g.P);
-  emit(`.player-piece{animation:lastlight-play 6s ease-in-out infinite}@keyframes lastlight-play{0%,15%,100%{transform:translate(0,0)}45%,65%{transform:translate(${b[0]-a[0]}px,${b[1]-a[1]}px)}}`);
+  emit('', { selector: '.player-piece', dx: b[0] - a[0], dy: b[1] - a[1], label: 'Player piece travel', speed: 0.85 });
 }
 
 lastLight();

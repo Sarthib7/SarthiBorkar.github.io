@@ -8,7 +8,9 @@
     "build": "vite build && node scripts/prerender.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "playwright test",
-    "verify": "npm run build && npm test"
+    "test:worker": "node scripts/check-worker.mjs",
+    "verify": "npm run build && npm run test:worker && npm test",
+    "deploy": "npm run verify && wrangler deploy"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -20,6 +22,7 @@
   "devDependencies": {
     "@playwright/test": "1.63.0",
     "@vitejs/plugin-react": "6.1.1",
-    "vite": "8.3.1"
+    "vite": "8.3.1",
+    "wrangler": "4.162.0"
   }
 }
