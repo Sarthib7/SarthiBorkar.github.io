@@ -18,8 +18,8 @@ test('portfolio renders builder proof and contact without browser errors', async
   await expect(page.locator('.service-row')).toHaveCount(4);
   await expect(page.locator('.project-card')).toHaveCount(6);
   await expect(page.locator('.project-card h3')).toHaveText(['FalconOS', 'Fundwise', 'Citadel', 'Noesora', 'Exbridge', 'LastLight']);
-  await expect(page.locator('.project-card img').first()).toHaveAttribute('loading', 'lazy');
-  await expect(page.locator('.project-card img').first()).toHaveAttribute('decoding', 'async');
+  await expect(page.locator('.project-card object').first()).toHaveAttribute('loading', 'lazy');
+  await expect(page.locator('.project-card object').first()).toHaveAttribute('type', 'image/svg+xml');
   await expect(page.locator('.timeline-current')).toContainText('RouterLabs');
   await expect(page.locator('.timeline-current')).toContainText('5x founder');
   await expect(page.locator('.timeline-current')).not.toContainText('Ironvale');
@@ -61,8 +61,8 @@ test('doorway editorial introduces Sarthi and shows detailed proof', async ({ pa
   await expect(page.locator('.service-panel')).toHaveCount(4);
   await expect(page.locator('.product-panel')).toHaveCount(6);
   await expect(page.locator('.product-panel h3')).toHaveText(['FalconOS', 'Fundwise', 'Citadel', 'Noesora', 'Exbridge', 'LastLight']);
-  await expect(page.locator('.product-panel .product-media img').first()).toHaveAttribute('loading', 'lazy');
-  await expect(page.locator('.product-panel .product-media img').first()).toHaveAttribute('decoding', 'async');
+  await expect(page.locator('.product-panel .product-media object').first()).toHaveAttribute('loading', 'lazy');
+  await expect(page.locator('.product-panel .product-media object').first()).toHaveAttribute('type', 'image/svg+xml');
 
   await page.getByRole('button', { name: 'Stay here' }).click();
   await expect(page.locator('[data-redirect-box]')).toHaveCount(0);
@@ -79,15 +79,32 @@ test('doorway products and services use simple vertical scroll panels', async ({
   await page.locator('#products').scrollIntoViewIfNeeded();
   await expect(page.getByRole('heading', { name: 'Products.' })).toBeVisible();
 
-  for (const image of await page.locator('.product-media img').all()) {
+  for (const image of await page.locator('.product-media object').all()) {
     await image.scrollIntoViewIfNeeded();
-    await expect(image).toHaveJSProperty('complete', true);
-    expect(await image.evaluate(node => node.naturalWidth)).toBeGreaterThan(0);
+    expect(await image.evaluate(node => node.getBoundingClientRect().width)).toBeGreaterThan(0);
     expect((await image.boundingBox()).height).toBeGreaterThanOrEqual(190);
   }
-  await expect(page.locator('.product-media img').first()).toHaveCSS('mix-blend-mode', 'normal');
+  await expect(page.locator('.product-media object').first()).toHaveCSS('mix-blend-mode', 'normal');
   expect((await page.locator('.product-panel').first().boundingBox()).height).toBeLessThan(280);
   expect(await page.locator('.product-panel h3').first().evaluate(node => parseFloat(getComputedStyle(node).fontSize))).toBeLessThan(50);
+});
+
+test('doorway product illustrations animate and respect reduced motion', async ({ page }) => {
+  await page.goto('/better/');
+  await page.getByRole('button', { name: 'Stay here' }).click();
+  const figure = page.locator('.product-panel').first().locator('object');
+  await figure.scrollIntoViewIfNeeded();
+  const animationName = () => figure.evaluate(node => {
+    const target = node.contentDocument?.querySelector('.evidence-gate');
+    return target ? node.contentDocument.defaultView.getComputedStyle(target).animationName : 'missing';
+  });
+  await expect.poll(animationName).toBe('evidence-pass');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await page.keyboard.press('x');
+  await figure.scrollIntoViewIfNeeded();
+  await expect.poll(animationName).toBe('none');
 });
 
 test('doorway editorial layout remains responsive', async ({ page }) => {

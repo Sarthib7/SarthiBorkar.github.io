@@ -139,7 +139,7 @@ export default function App() {
             {projects.map(project => (
               <article className="project-card" key={project.name}>
                 <div className="project-media">
-                  <img src={project.media} alt="" width={project.width} height={project.height} loading="lazy" decoding="async" fetchPriority="low" />
+                  <object data={project.media} type="image/svg+xml" width={project.width} height={project.height} loading="lazy" aria-hidden="true" />
                 </div>
                 <div className="project-content">
                   <div className="project-meta"><span>{project.category}</span><span>{project.status}</span></div>
