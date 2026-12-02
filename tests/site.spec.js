@@ -55,9 +55,9 @@ test('doorway editorial introduces Sarthi and shows detailed proof', async ({ pa
   await expect(page.locator('meta[http-equiv="refresh"]')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Enter sarthi.fly' }).first()).toHaveAttribute('href', 'https://sarthi.fly/');
 
-  const figure = page.locator('.hero-diagram');
+  const figure = page.locator('.hero-diagram iframe');
   await expect(figure).toBeVisible();
-  await expect(figure).toHaveAttribute('src', '/assets/raptor-test-stand.webp');
+  await expect(figure).toHaveAttribute('src', '/better/raptor-engine-light.html');
   await expect(page.locator('.service-panel')).toHaveCount(4);
   await expect(page.locator('.product-panel')).toHaveCount(6);
   await expect(page.locator('.product-panel h3')).toHaveText(['FalconOS', 'Fundwise', 'Citadel', 'Noesora', 'Exbridge', 'LastLight']);
@@ -65,7 +65,7 @@ test('doorway editorial introduces Sarthi and shows detailed proof', async ({ pa
   await expect(page.locator('.product-panel .product-media img').first()).toHaveAttribute('decoding', 'async');
 
   await page.getByRole('button', { name: 'Stay here' }).click();
-  await expect(page.locator('[data-redirect-status]')).toContainText('You are staying on icandobetter.tech.');
+  await expect(page.locator('[data-redirect-box]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

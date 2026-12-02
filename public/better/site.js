@@ -17,12 +17,7 @@ function cancelRedirect() {
   redirectCancelled = true;
   clearTimeout(redirectTimer);
   clearInterval(countdownTimer);
-  redirectBox?.classList.add('is-cancelled');
-  if (stayButton) {
-    stayButton.textContent = 'Stopped';
-    stayButton.disabled = true;
-  }
-  updateRedirectText();
+  redirectBox?.remove();
 }
 
 const countdownTimer = setInterval(() => {

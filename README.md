@@ -54,6 +54,6 @@ Treat Cloudflare as the canonical path for `sarthi.fly` until the workflow is ch
 - `public/better/index.html`: doorway structure and editorial content.
 - `public/better/styles.css`: technical editorial layout, responsive rules, and vertical panel styling.
 - `public/better/site.js`: cancelable redirect timer.
-- `public/assets/raptor-test-stand.webp`: plain light-theme Anatomy Raptor 2 background diagram rendered from the MIT-licensed Anatomy example.
+- `public/better/raptor-engine-light.html`: interactive light-theme Anatomy Raptor 2 figure from the MIT-licensed Anatomy examples, restyled as a minimal background without card chrome.
 - `public/nftgrok.png`: profile image, favicon source, and brand image.
 - `public/fonts/`: self-hosted fonts and their license files.
