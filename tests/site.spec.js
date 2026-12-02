@@ -4,6 +4,17 @@ async function openApp(page) {
   await page.goto('/');
 }
 
+async function mechanismTransform(figure) {
+  return figure.evaluate(node => node.contentDocument?.querySelector('.moving')?.getAttribute('transform') ?? '');
+}
+
+async function moveAcrossFigure(page, figure, fraction, settle = 650) {
+  const box = await figure.boundingBox();
+  await page.mouse.move(box.x + box.width * fraction, box.y + box.height * 0.5);
+  await page.waitForTimeout(settle);
+  return mechanismTransform(figure);
+}
+
 test('portfolio renders builder proof and contact without browser errors', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -22,8 +33,12 @@ test('portfolio renders builder proof and contact without browser errors', async
   await expect(page.locator('.project-card object').first()).toHaveAttribute('type', 'image/svg+xml');
   const portfolioFigure = page.locator('.project-card object').first();
   await portfolioFigure.scrollIntoViewIfNeeded();
-  await page.locator('.project-card .project-media').first().hover();
-  await expect.poll(() => portfolioFigure.evaluate(node => node.style.transform)).toContain('perspective');
+  const leftPose = await moveAcrossFigure(page, portfolioFigure, 0.08);
+  const rightPose = await moveAcrossFigure(page, portfolioFigure, 0.92);
+  expect(leftPose).not.toBe('');
+  expect(rightPose).not.toBe('');
+  expect(rightPose).not.toBe(leftPose);
+  expect(await portfolioFigure.evaluate(node => node.style.transform)).toBe('');
   await expect(page.locator('.timeline-current')).toContainText('RouterLabs');
   await expect(page.locator('.timeline-current')).toContainText('5x founder');
   await expect(page.locator('.timeline-current')).not.toContainText('Ironvale');
@@ -93,26 +108,43 @@ test('doorway products and services use simple vertical scroll panels', async ({
   expect(await page.locator('.product-panel h3').first().evaluate(node => parseFloat(getComputedStyle(node).fontSize))).toBeLessThan(50);
 });
 
-test('doorway product illustrations animate and respect reduced motion', async ({ page }) => {
+test('doorway product mechanisms follow the cursor and respect reduced motion', async ({ page }) => {
   await page.goto('/better/');
   await page.getByRole('button', { name: 'Stay here' }).click();
   const figure = page.locator('.product-panel').first().locator('object');
   await figure.scrollIntoViewIfNeeded();
-  const animationName = () => figure.evaluate(node => {
-    const target = node.contentDocument?.querySelector('.evidence-gate');
-    return target ? node.contentDocument.defaultView.getComputedStyle(target).animationName : 'missing';
-  });
-  await expect.poll(animationName).toBe('evidence-pass');
-  await page.locator('.product-panel .product-media').first().hover();
-  await expect.poll(() => figure.evaluate(node => node.style.transform)).toContain('perspective');
+  await expect.poll(async () => figure.evaluate(node => node.contentDocument?.documentElement.getAttribute('role'))).toBe('slider');
+  for (const item of await page.locator('.product-media object').all()) {
+    await item.scrollIntoViewIfNeeded();
+    await expect.poll(async () => item.evaluate(node => node.contentDocument?.documentElement.getAttribute('role'))).toBe('slider');
+    const leftPose = await moveAcrossFigure(page, item, 0.08, 420);
+    const rightPose = await moveAcrossFigure(page, item, 0.92, 420);
+    expect(leftPose).not.toBe('');
+    expect(rightPose).not.toBe('');
+    expect(rightPose).not.toBe(leftPose);
+    expect(await item.evaluate(node => node.style.transform)).toBe('');
+  }
+
+  let objectFocused = false;
+  for (let step = 0; step < 30; step += 1) {
+    await page.keyboard.press('Tab');
+    objectFocused = await figure.evaluate(node => document.activeElement === node);
+    if (objectFocused) break;
+  }
+  expect(objectFocused).toBe(true);
+  const beforeKey = await mechanismTransform(figure);
+  await page.keyboard.press('Home');
+  await page.waitForTimeout(650);
+  expect(await mechanismTransform(figure)).not.toBe(beforeKey);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
   await page.keyboard.press('x');
   await figure.scrollIntoViewIfNeeded();
-  await expect.poll(animationName).toBe('none');
-  await page.locator('.product-panel .product-media').first().hover();
-  await expect.poll(() => figure.evaluate(node => node.style.transform)).toBe('');
+  expect(await mechanismTransform(figure)).toBe('');
+  const reducedPose = await moveAcrossFigure(page, figure, 0.92);
+  expect(reducedPose).not.toBe('');
+  expect(await figure.evaluate(node => node.style.transform)).toBe('');
 });
 
 test('doorway editorial layout remains responsive', async ({ page }) => {
