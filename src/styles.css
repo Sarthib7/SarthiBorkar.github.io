@@ -550,6 +550,7 @@ main {
   place-items: center;
   padding: 18px;
   border-right: 1px solid var(--line);
+  cursor: crosshair;
   background:
     linear-gradient(90deg, rgba(23, 32, 29, 0.04) 1px, transparent 1px),
     linear-gradient(rgba(23, 32, 29, 0.04) 1px, transparent 1px),
@@ -565,10 +566,14 @@ main {
 .project-media img,
 .project-media object {
   width: 100%;
-  height: 245px;
+  height: min(245px, 62vw);
   object-fit: contain;
   border: 0;
+  pointer-events: none;
   filter: contrast(1.08);
+  transform-origin: center;
+  transition: transform 160ms ease-out;
+  will-change: transform;
 }
 
 .project-content {

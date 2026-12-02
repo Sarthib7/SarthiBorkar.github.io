@@ -1,7 +1,52 @@
+import { useEffect, useRef } from 'react';
 import { projects } from './projects.js';
+
+function bindCursorTilt(figure) {
+  if (!figure) return undefined;
+  const shell = figure.closest('.project-media,.product-media') ?? figure;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointer = window.matchMedia('(pointer: fine)');
+  let frame = 0;
+  let pointerX = 0;
+  let pointerY = 0;
+
+  const render = () => {
+    frame = 0;
+    if (reduceMotion.matches || !finePointer.matches) return;
+    const rect = shell.getBoundingClientRect();
+    const x = (pointerX - rect.left) / rect.width - 0.5;
+    const y = (pointerY - rect.top) / rect.height - 0.5;
+    figure.style.transform = `perspective(720px) translate3d(${(x * 16).toFixed(2)}px, ${(y * 12).toFixed(2)}px, 0) rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 12).toFixed(2)}deg) scale(1.045)`;
+  };
+  const onPointerMove = event => {
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+    if (!frame) frame = requestAnimationFrame(render);
+  };
+  const reset = () => {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    figure.style.transform = '';
+  };
+
+  shell.addEventListener('pointermove', onPointerMove);
+  shell.addEventListener('pointerleave', reset);
+  return () => {
+    reset();
+    shell.removeEventListener('pointermove', onPointerMove);
+    shell.removeEventListener('pointerleave', reset);
+  };
+}
 
 function ArrowIcon() {
   return <svg className="icon" aria-hidden="true"><use href="#arrow-right" /></svg>;
+}
+
+
+function ProjectFigure({ project }) {
+  const figureRef = useRef(null);
+  useEffect(() => bindCursorTilt(figureRef.current), []);
+  return <object ref={figureRef} data={project.media} type="image/svg+xml" width={project.width} height={project.height} loading="lazy" aria-hidden="true" />;
 }
 
 function BuildMap() {
@@ -139,7 +184,7 @@ export default function App() {
             {projects.map(project => (
               <article className="project-card" key={project.name}>
                 <div className="project-media">
-                  <object data={project.media} type="image/svg+xml" width={project.width} height={project.height} loading="lazy" aria-hidden="true" />
+                  <ProjectFigure project={project} />
                 </div>
                 <div className="project-content">
                   <div className="project-meta"><span>{project.category}</span><span>{project.status}</span></div>

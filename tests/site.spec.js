@@ -20,6 +20,10 @@ test('portfolio renders builder proof and contact without browser errors', async
   await expect(page.locator('.project-card h3')).toHaveText(['FalconOS', 'Fundwise', 'Citadel', 'Noesora', 'Exbridge', 'LastLight']);
   await expect(page.locator('.project-card object').first()).toHaveAttribute('loading', 'lazy');
   await expect(page.locator('.project-card object').first()).toHaveAttribute('type', 'image/svg+xml');
+  const portfolioFigure = page.locator('.project-card object').first();
+  await portfolioFigure.scrollIntoViewIfNeeded();
+  await page.locator('.project-card .project-media').first().hover();
+  await expect.poll(() => portfolioFigure.evaluate(node => node.style.transform)).toContain('perspective');
   await expect(page.locator('.timeline-current')).toContainText('RouterLabs');
   await expect(page.locator('.timeline-current')).toContainText('5x founder');
   await expect(page.locator('.timeline-current')).not.toContainText('Ironvale');
@@ -99,12 +103,16 @@ test('doorway product illustrations animate and respect reduced motion', async (
     return target ? node.contentDocument.defaultView.getComputedStyle(target).animationName : 'missing';
   });
   await expect.poll(animationName).toBe('evidence-pass');
+  await page.locator('.product-panel .product-media').first().hover();
+  await expect.poll(() => figure.evaluate(node => node.style.transform)).toContain('perspective');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
   await page.keyboard.press('x');
   await figure.scrollIntoViewIfNeeded();
   await expect.poll(animationName).toBe('none');
+  await page.locator('.product-panel .product-media').first().hover();
+  await expect.poll(() => figure.evaluate(node => node.style.transform)).toBe('');
 });
 
 test('doorway editorial layout remains responsive', async ({ page }) => {
