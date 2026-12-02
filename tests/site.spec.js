@@ -78,6 +78,14 @@ test('doorway products and services use simple vertical scroll panels', async ({
   await expect(page.locator('[data-carousel]')).toHaveCount(0);
   await page.locator('#products').scrollIntoViewIfNeeded();
   await expect(page.getByRole('heading', { name: 'Products.' })).toBeVisible();
+
+  for (const image of await page.locator('.product-media img').all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect(image).toHaveJSProperty('complete', true);
+    expect(await image.evaluate(node => node.naturalWidth)).toBeGreaterThan(0);
+    expect((await image.boundingBox()).height).toBeGreaterThanOrEqual(220);
+  }
+  await expect(page.locator('.product-media img').first()).toHaveCSS('mix-blend-mode', 'normal');
 });
 
 test('doorway editorial layout remains responsive', async ({ page }) => {
