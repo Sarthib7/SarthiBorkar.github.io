@@ -10,26 +10,27 @@ mkdirSync(dest, { recursive: true });
 
 const WIDTH = 600;
 const HEIGHT = 340;
+// Standalone SVG documents cannot inherit the portfolio's custom properties.
 const PALETTE = {
-  '--anatomy-paper': '#f4f6f1',
-  '--anatomy-top': '#ffffff',
-  '--anatomy-shade-0': '#bcc8be',
-  '--anatomy-shade-1': '#d1d9ce',
-  '--anatomy-shade-2': '#e0e6dc',
-  '--anatomy-shade-3': '#edf0e8',
-  '--anatomy-hi': '#334f43',
-  '--anatomy-mid': '#788e7d',
-  '--anatomy-lo': '#9dac9d',
-  '--anatomy-faint': '#cad2c7',
-  '--anatomy-lit': '#254e3b',
-  '--anatomy-lit-top': '#d9e7d7',
-  '--anatomy-lit-shade': '#a8bea8',
-  '--anatomy-halo': '#9dac9d',
-  '--anatomy-halo-opacity': '.35',
-  '--anatomy-dot': '#334f43',
-  '--anatomy-weight': '.7px',
+  '--anatomy-paper': '#142334',
+  '--anatomy-face': '#9c603d',
+  '--anatomy-top': '#425e74',
+  '--anatomy-shade-0': '#0a1624',
+  '--anatomy-shade-1': '#192f43',
+  '--anatomy-shade-2': '#274156',
+  '--anatomy-shade-3': '#324e65',
+  '--anatomy-hi': '#e3edf1',
+  '--anatomy-mid': '#b3cbd9',
+  '--anatomy-lo': '#829fb4',
+  '--anatomy-faint': '#5c7a94',
+  '--anatomy-lit': '#ffe4af',
+  '--anatomy-lit-top': '#ffcb87',
+  '--anatomy-lit-shade': '#c27a48',
+  '--anatomy-halo': '#07101c',
+  '--anatomy-halo-opacity': '.72',
+  '--anatomy-dot': '#ffcf92',
+  '--anatomy-weight': '.85px',
 };
-
 
 function interactiveScript(config) {
   const json = JSON.stringify(config);
@@ -81,6 +82,11 @@ function interactiveScript(config) {
       touring = false;
       target = clamp(value);
       describe(target);
+      if (still.matches) {
+        x = target;
+        write();
+        return;
+      }
       clearTimeout(idleTimer);
       idleTimer = setTimeout(() => {
         touring = !still.matches;
@@ -119,7 +125,14 @@ function interactiveScript(config) {
       visible = entries[entries.length - 1].isIntersecting;
       if (visible) run();
     }, { rootMargin: '120px 0px' }).observe(root);
-    if (still.matches) touring = false;
+    still.addEventListener('change', () => {
+      clearTimeout(idleTimer);
+      touring = !still.matches;
+      x = target = 0;
+      describe(0);
+      write();
+      run();
+    });
     write();
     run();
   })()]]></script>`;

@@ -1,27 +1,23 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import worker from '../src/worker.js';
 
-const requestedPaths = [];
-const env = {
-  ASSETS: {
-    async fetch(input) {
-      const url = new URL(input.url);
-      requestedPaths.push(url.pathname);
-      return new Response(`asset:${url.pathname}`, { status: 200 });
-    },
-  },
-};
-
-const better = await worker.fetch(new Request('http://icandobetter.tech/'), env);
-assert.equal(better.status, 200);
-assert.equal(requestedPaths.at(-1), '/better/');
-
-const portfolio = await worker.fetch(new Request('https://sarthi.fly/'), env);
-assert.equal(portfolio.status, 200);
-assert.equal(requestedPaths.at(-1), '/');
-
-const redirect = await worker.fetch(new Request('http://www.sarthi.fly/work?x=1'), env);
-assert.equal(redirect.status, 301);
-assert.equal(redirect.headers.get('location'), 'https://sarthi.fly/work?x=1');
-
-console.log('Worker routing checks passed.');
+const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
+assert.match(html, /rel="canonical" href="https:\/\/sarthi\.fly\/"/);
+assert.doesNotMatch(html, /data-redirect|better\/site\.js|http-equiv="refresh"/i);
+const env = { ASSETS: { fetch: request => new Response(new URL(request.url).pathname) } };
+for (const host of ['sarthi.fly', 'icandobetter.tech']) {
+  const get = url => worker.fetch(new Request(`https://${url}`), env);
+  for (const path of ['/', '/index.html', '/assets/journey/sunset.webp', '/better/raptor-engine-light.html']) {
+    const response = await get(host + path);
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), path);
+  }
+  for (const path of ['/better', '/better/', '/better/index.html']) {
+    assert.equal((await get(host + path + '?a=1')).headers.get('location'), `https://${host}/?a=1`);
+  }
+  const www = await get(`www.${host}/assets/file.svg?v=1`);
+  assert.equal(www.status, 301);
+  assert.equal(www.headers.get('location'), `https://${host}/assets/file.svg?v=1`);
+}
+console.log('Both domains use the shared portfolio.');
