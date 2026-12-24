@@ -1,22 +1,20 @@
-const BETTER_HOSTS = new Set(['icandobetter.tech', 'www.icandobetter.tech']);
+const aliases = new Map([
+  ['www.sarthi.fly', 'sarthi.fly'],
+  ['www.icandobetter.tech', 'icandobetter.tech'],
+]);
 
 export default {
-  async fetch(request, env) {
+  fetch(request, env) {
     const url = new URL(request.url);
-    const host = url.hostname.toLowerCase();
-
-    if (host === 'www.sarthi.fly') {
+    const apex = aliases.get(url.hostname);
+    const doorway = ['/better', '/better/', '/better/index.html'].includes(url.pathname);
+    if (apex || doorway) {
+      if (apex) url.hostname = apex;
+      if (doorway) url.pathname = '/';
       url.protocol = 'https:';
-      url.hostname = 'sarthi.fly';
-      return Response.redirect(url.toString(), 301);
+      return Response.redirect(url, 301);
     }
-
-    if (BETTER_HOSTS.has(host) && (url.pathname === '/' || url.pathname === '/index.html')) {
-      const assetUrl = new URL(request.url);
-      assetUrl.pathname = '/better/';
-      return env.ASSETS.fetch(new Request(assetUrl, request));
-    }
-
+    // Both apex domains serve the same prerendered site, without a timer or host switch.
     return env.ASSETS.fetch(request);
   },
 };

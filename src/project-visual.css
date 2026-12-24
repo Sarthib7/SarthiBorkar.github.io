@@ -11,3 +11,11 @@
     max-height: 200px;
   }
 }
+
+/* Give the instrument depth without moving its card or changing the SVG controls. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .project-visual { transition: transform 360ms cubic-bezier(.22,.68,.25,1); }
+  .work-art:is(:hover, :focus-within) .project-visual {
+    transform: perspective(900px) translateY(-3px) rotateX(5deg) rotateY(-5deg) scale(1.04);
+  }
+}

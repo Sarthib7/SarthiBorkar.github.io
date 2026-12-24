@@ -1,0 +1,80 @@
+.weather canvas { width: 100%; height: 100%; display: block; }
+.mist, .weather::before {
+  position: absolute;
+  width: 150%;
+  left: -25%;
+  height: 32%;
+  background: url('/assets/journey/mist.webp') center/100% 100% no-repeat;
+  opacity: .22;
+}
+.mist { top: 39%; }
+.weather::before { content: ''; top: 0; height: 34%; opacity: .16; }
+
+/* Match the 2400 × 1500 painting's cover crop, so the scarf stays tied
+   to the traveler through phone rotation and the camera push. */
+.summit { container-type: size; }
+.summit-art {
+  position: absolute;
+  width: max(100%, 160cqh);
+  aspect-ratio: 1.6;
+  left: 66%; top: 49%;
+  transform: translate(-66%, -49%);
+}
+@media (max-aspect-ratio: 4/5) {
+  .summit-art { left: 68%; top: 50%; transform: translate(-68%, -50%); }
+}
+@media (min-aspect-ratio: 21/10) { .summit-art { height: 100%; } }
+.scarf { position: absolute; width: 4.5833%; height: 3.4667%; left: 71.7%; top: 62.47%; overflow: visible; }
+.scarf path { fill: #d95529; stroke: #ffae5a; stroke-width: 1.4; }
+.ripples { position: absolute; left: 68%; top: 64%; width: 9%; height: 8%; mask-image: linear-gradient(to right, black 0 32%, transparent 36% 50%, black 56%); }
+.ripples i { position: absolute; height: 1px; width: 24%; opacity: 0; background: #fff5d1; }
+.pine {
+  position: absolute; bottom: 3%; height: 88%; aspect-ratio: 640/1300;
+  background: url('/assets/journey/pine.webp') center/contain no-repeat;
+  transform-origin: 50% 95%;
+}
+.pine.near { left: 94%; translate: -50% 0; }
+.pine.far { left: 88%; height: 62%; translate: -50% 0; scale: -1 1; }
+.pine.west { left: 3%; height: 96%; translate: -50% 0; }
+@media (max-aspect-ratio: 1) {
+  .pine.near { left: 102%; height: 69%; }
+  .pine.far { left: 96%; height: 44%; }
+  .pine.west { left: -2%; height: 77%; }
+}
+@media (max-aspect-ratio: 4/5) {
+  .pine.near { height: 55%; }
+  .pine.far { height: 34%; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pine { animation: wind 7.6s ease-in-out infinite; }
+  .pine.far { animation-delay: -1.2s; animation-direction: reverse; }
+  .pine.west { animation-delay: -2s; }
+  .mist { animation: mist 27s ease-in-out infinite alternate; }
+  .weather::before { animation: mist 42s ease-in-out infinite alternate-reverse; }
+  .scarf path { animation: flutter 1.9s ease-in-out infinite; }
+  .ripples i { animation: glint 2.4s linear infinite; }
+  @keyframes wind {
+    0%, 100% { transform: skewX(1deg); }
+    19% { transform: skewX(-1.1deg); }
+    32% { transform: skewX(-.35deg); }
+    52% { transform: skewX(-2.6deg); }
+    70% { transform: skewX(.55deg); }
+    81% { transform: skewX(-.35deg); }
+  }
+  @keyframes mist {
+    from { transform: translateX(-17%); }
+    to { transform: translateX(17%); }
+  }
+  @keyframes glint {
+    0% { transform: translateX(-28%) scaleX(.2); }
+    35% { opacity: .82; }
+    100% { transform: translateX(42%) scaleX(.1); }
+  }
+  @keyframes flutter {
+    0%, 100% { d: path('M0 24 Q26 35 49 24 T108 17 Q78 14 51 34 T0 31Z'); }
+    25% { d: path('M0 24 Q24 17 53 29 T107 14 Q83 44 52 38 T0 31Z'); }
+    50% { d: path('M0 24 Q27 8 53 19 T106 34 Q80 39 54 28 T0 31Z'); }
+    75% { d: path('M0 24 Q28 28 54 14 T108 23 Q82 9 55 24 T0 31Z'); }
+  }
+}
+.landscape[data-paused='true'] *, .landscape[data-paused='true'] .weather::before { animation-play-state: paused; }
