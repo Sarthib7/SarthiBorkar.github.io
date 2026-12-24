@@ -34,6 +34,9 @@ export default function Journey({ paused }) {
       woods.hidden = !forest || night === 1;
       woods.style.opacity = forest;
       woods.style.transform = reduced.matches ? 'none' : `scale(${1.15 - forest * .15 + night * .3})`;
+      // Start fetching later backgrounds before their crossfades begin.
+      if (tops[2] < h * 1.75) moon.hidden = false;
+      if (tops[3] < h * 1.75) berlin.hidden = false;
       moon.style.opacity = night;
       moon.style.transform = reduced.matches ? 'none' : `translateX(${(1 - end) * (pan - .5) * 12}%) scale(${1 + (1 - end) * (.28 + history * .22)})`;
       berlin.style.opacity = history - end;
@@ -65,8 +68,8 @@ export default function Journey({ paused }) {
     <div className="landscape" data-paused={paused} aria-hidden="true" ref={scene}>
       <div className="sunset" />
       <div className="woods"><div className="pine near" /><div className="pine west" /></div>
-      <div className="moon" />
-      <div className="berlin" />
+      <div className="moon" hidden />
+      <div className="berlin" hidden />
       <Weather paused={paused} night={current >= 2} />
       <div className="summit">
         <div className="summit-art">

@@ -110,14 +110,24 @@ export default function ProjectCarousel({ children }) {
       move(destination);
       announcement.textContent = direction > 0 ? 'Showing more projects.' : 'Showing previous projects.';
     }
+    // Objects lack native lazy loading. Warm the whole reel before it pins,
+    // including cards clipped by the horizontal viewport.
+    const artObserver = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      artObserver.disconnect();
+      for (const diagram of track.querySelectorAll('object[data-src]')) {
+        diagram.data = diagram.dataset.src;
+      }
+    }, { rootMargin: '600px 0px' });
+    artObserver.observe(gallery);
     listen(next, 'click', () => step(1));
     listen(previous, 'click', () => step(-1));
     listen(track, 'scroll', () => { if (!pinned) render(track.scrollLeft); });
     listen(window, 'scroll', () => {
-      if (frame) return;
+      if (!pinned || frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        if (pinned) render(window.scrollY - start);
+        if (pinned && clamp(window.scrollY - start) !== position) render(window.scrollY - start);
       });
     });
     listen(track, 'keydown', event => {
@@ -136,6 +146,11 @@ export default function ProjectCarousel({ children }) {
       const right = left + cards[index].offsetWidth;
       if (left < position - 2) move(left, false);
       else if (right > position + viewport.clientWidth + 2) move(right - viewport.clientWidth, false);
+      // Native smooth focus scrolling can overshoot the sticky start, which
+      // translates the focused card sideways and clips its link.
+      else if (pinned && (window.scrollY < start || window.scrollY > start + maximum)) {
+        window.scrollTo({ top: start + position, behavior: 'instant' });
+      }
     });
     listen(window, 'resize', measure);
     listen(window, 'pageshow', measure);
@@ -147,6 +162,7 @@ export default function ProjectCarousel({ children }) {
     return () => {
       controller.abort();
       layoutObserver.disconnect();
+      artObserver.disconnect();
       cancelAnimationFrame(frame);
       cancelAnimationFrame(measureFrame);
       work.classList.remove('is-pinned');

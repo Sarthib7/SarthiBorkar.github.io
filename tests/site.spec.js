@@ -150,6 +150,8 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('#menu-toggle')).toBeHidden();
     await expect(page.locator('.figure-art svg')).toBeVisible();
     await expect(page.locator('.figure-controls')).toHaveCount(0);
+    await expect(page.locator('.work-art img')).toHaveCount(9);
+    await expect(page.locator('.work-art img').first()).toBeVisible();
     await expect(page.locator('.work-card')).toHaveCount(9);
     await expect(page.locator('#work-track')).toHaveCSS('display', 'grid');
     await expect(page.locator('#work-controls')).toBeHidden();
@@ -231,6 +233,18 @@ test('short screens and live reduced-motion changes keep every project reachable
   await expect(page.locator('#work-track')).toHaveCSS('transform', 'none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(page.locator('#work')).toHaveClass(/is-pinned/);
+});
+
+test('later scenes and interactive diagrams wait until visitors approach', async ({ page }) => {
+  const requested = new Set();
+  page.on('request', request => requested.add(new URL(request.url()).pathname));
+  await openApp(page);
+  const later = ['/assets/journey/moon.webp', '/assets/journey/berlin.webp', '/assets/projects/falconos.svg'];
+  expect(later.filter(path => requested.has(path))).toEqual([]);
+  await page.locator('#work').evaluate(node => node.scrollIntoView({ behavior: 'instant' }));
+  await expect.poll(() => requested.has(later[0]) && requested.has(later[2])).toBe(true);
+  await page.locator('#about').evaluate(node => node.scrollIntoView({ behavior: 'instant' }));
+  await expect.poll(() => requested.has(later[1])).toBe(true);
 });
 
 test('project artwork loads, responds to input and stops touring with reduced motion', async ({ page }) => {
