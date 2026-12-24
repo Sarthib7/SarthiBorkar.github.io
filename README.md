@@ -1,7 +1,9 @@
 # SarthiBorkar.github.io
 
 VERIFIED: The website uses React and Vite. See `package.json` for scripts and pinned versions.
-The design source is OpenDesign project `b8088852-4528-4747-aa6e-bf86a60731b5`.
+The portfolio is shared by `sarthi.fly` (canonical) and `icandobetter.tech`. Both open the journey directly. The Cloudflare Worker in `src/worker.js` normalizes www aliases and the retired `/better/` entry point. The Raptor 2 figure remains at `/better/raptor-engine-light.html`.
+
+`npm run verify` includes local routing tests. For an authenticated production release, `npm run deploy` runs verification and deploys the Worker and assets using the four domain routes in `wrangler.jsonc`. The GitHub Pages workflow does not deploy those routes.
 
 ## Run locally
 
@@ -53,7 +55,10 @@ Browser checks do not verify external booking pages or linked GitHub projects.
 ## Edit
 
 - `src/App.jsx`: page text and markup.
-- `src/styles.css`: responsive portfolio layout and visual styles.
+- `src/styles.css`, `src/portfolio.css`: layout, typography, and scene composition.
+- `src/Journey.jsx`: camera movement, scroll transitions and scene navigation.
+- `src/Weather.jsx`, `src/wind.css`: birds, floating leaves, stars, pines, scarf, mist and water. The 2400 × 1500 summit art and its CSS overlays share crop coordinates.
+- `src/Sound.jsx`: optional Web Audio wind and chords. No audio starts on page load.
 - `src/interactions.js`: mobile menu and section navigation, with React lifecycle cleanup.
 - `public/`: supplied images, favicon, and the domain file.
 

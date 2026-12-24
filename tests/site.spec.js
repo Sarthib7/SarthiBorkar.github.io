@@ -10,7 +10,7 @@ test('portfolio renders projects without browser errors', async ({ page }) => {
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   await openApp(page);
-  await expect(page).toHaveTitle('Sarthi Borkar | AI & Product Engineer');
+  await expect(page).toHaveTitle('Sarthiii | AI & Product Engineer');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('agents & people.');
   await expect(page.locator('.service-card')).toHaveCount(4);
   await expect(page.locator('.work-card h3')).toHaveText(['FalconOS', 'Fundwise', 'Citadel', 'Noesora', 'Exbridge', 'LastLight', 'Agentsmith', 'Kairen DealRail', 'IntentVault']);
@@ -26,16 +26,19 @@ test('portfolio renders projects without browser errors', async ({ page }) => {
 
 test('minimal page keeps services and contact usable without the removed copy', async ({ page }) => {
   await openApp(page);
-  await expect(page.locator('.hero-kicker, .hero-project-note, #services .section-heading p, #work .section-heading p, #contact .section-label')).toHaveCount(0);
+  await expect(page.locator('.hero-kicker, .hero-project-note, #services .section-heading p, #work .section-heading p, .section-label, .figure-topline, .figure-caption')).toHaveCount(0);
   await expect(page.locator('#services h2')).toHaveText('What I build.');
-  await expect(page.locator('.service-card h3')).toHaveText(['AI automation', 'Private AI', 'Agent payments', 'Technical consulting']);
+  await expect(page.locator('.service-card h3')).toHaveText(['AI automation', 'Private AI', 'Agent payments', 'Product engineering']);
   await expect(page.locator('.service-card ul')).toHaveCount(0);
-  for (const link of await page.locator('.service-card > a').all()) await expect(link).toHaveAttribute('href', 'https://cal.com/sarthi');
-  await expect(page.locator('.contact-copy > p')).toContainText('engineering role');
-  await expect(page.locator('.brand-word')).toHaveText(['Sarthiii', 'Sarthiii']);
-  await expect(page.locator('.figure-topline, .figure-caption')).toHaveCount(0);
+  await expect(page.locator('.service-card > a')).toHaveCount(0);
+  await expect(page.locator('.contact-copy .button')).toHaveAttribute('href', 'https://cal.com/sarthi');
+  await expect(page.locator('.timeline-current .timeline-entry').nth(1)).toContainText('5x founder');
+  await expect(page.locator('body')).not.toContainText(/Ironvale|Sarthi Borkar/);
+  await expect(page.locator('.timeline-current a[href="https://fundwise.fun"]')).toHaveCount(0);
   await expect(page.locator('.workflow-figure')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await expect(page.locator('.figure-art')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(page.locator('.contact-copy > p')).toContainText('engineering role');
+  await expect(page.locator('.brand-word')).toHaveText(['Sarthiii', 'Sarthiii']);
 });
 
 test('workflow automatically moves through all three stages without controls', async ({ page }) => {
@@ -61,6 +64,7 @@ test('automatic diagram follows the cursor and respects reduced motion', async (
   await openApp(page);
   const machine = page.locator('.figure-machine');
   const art = page.locator('.figure-art');
+  await art.scrollIntoViewIfNeeded();
   const initialTilt = await machine.evaluate(node => getComputedStyle(node).transform);
   const bounds = await art.boundingBox();
   await page.mouse.move(bounds.x + bounds.width * .8, bounds.y + bounds.height * .3);
@@ -96,10 +100,10 @@ test('mobile navigation closes on Escape, outside click, focus exit and selectio
   await expect(page).toHaveURL(/#services$/);
 });
 
-test('all project links stay visible and the figure fits narrow screens', async ({ page }) => {
-  await openApp(page);
-  for (const width of [320, 390, 768, 1024, 1440]) {
+for (const width of [320, 390, 768, 1024, 1440]) {
+  test(`project links and diagram fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 1000 });
+    await openApp(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await expect(page.locator('.work-card')).toHaveCount(9);
     for (const link of await page.locator('.work-card a').all()) {
@@ -110,8 +114,8 @@ test('all project links stay visible and the figure fits narrow screens', async 
       const art = svg.getBoundingClientRect();
       return art.left >= 0 && art.right <= innerWidth;
     })).toBe(true);
-  }
-});
+  });
+}
 
 test('links have labels, fragment targets exist and project URLs are preserved', async ({ page }) => {
   await openApp(page);
@@ -146,6 +150,8 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('#menu-toggle')).toBeHidden();
     await expect(page.locator('.figure-art svg')).toBeVisible();
     await expect(page.locator('.figure-controls')).toHaveCount(0);
+    await expect(page.locator('.work-art img')).toHaveCount(9);
+    await expect(page.locator('.work-art img').first()).toBeVisible();
     await expect(page.locator('.work-card')).toHaveCount(9);
     await expect(page.locator('#work-track')).toHaveCSS('display', 'grid');
     await expect(page.locator('#work-controls')).toBeHidden();
@@ -229,33 +235,61 @@ test('short screens and live reduced-motion changes keep every project reachable
   await expect(page.locator('#work')).toHaveClass(/is-pinned/);
 });
 
-test('each featured project has loaded local artwork', async ({ page }) => {
+test('later scenes and interactive diagrams wait until visitors approach', async ({ page }) => {
+  const requested = new Set();
+  page.on('request', request => requested.add(new URL(request.url()).pathname));
   await openApp(page);
-  const images = page.locator('.work-art img');
-  await expect(images).toHaveCount(9);
-  for (const image of await images.all()) {
-    await image.scrollIntoViewIfNeeded();
-    await expect.poll(() => image.evaluate(node => node.complete && node.naturalWidth > 0)).toBe(true);
+  const later = ['/assets/journey/moon.webp', '/assets/journey/berlin.webp', '/assets/projects/falconos.svg'];
+  expect(later.filter(path => requested.has(path))).toEqual([]);
+  await page.locator('#work').evaluate(node => node.scrollIntoView({ behavior: 'instant' }));
+  await expect.poll(() => requested.has(later[0]) && requested.has(later[2])).toBe(true);
+  await page.locator('#about').evaluate(node => node.scrollIntoView({ behavior: 'instant' }));
+  await expect.poll(() => requested.has(later[1])).toBe(true);
+});
+
+test('project artwork loads, responds to input and stops touring with reduced motion', async ({ page }) => {
+  await openApp(page);
+  const covers = page.locator('.work-art .project-visual');
+  await expect(covers).toHaveCount(9);
+  for (const cover of await covers.all()) {
+    await cover.scrollIntoViewIfNeeded();
+    await expect.poll(() => cover.evaluate(node => node.tagName === 'IMG'
+      ? node.complete && node.naturalWidth > 0
+      : node.contentDocument?.documentElement.getAttribute('role') === 'slider')).toBe(true);
+  }
+  const track = page.locator('#work-track');
+  await track.focus();
+  await track.press('Home');
+  for (const [index, file, selector] of [[0, 'falconos', '.evidence-gate'], [1, 'fundwise', '.payout-drawer'], [5, 'lastlight', '.player-piece']]) {
+    const cover = covers.nth(index);
+    await expect(cover).toHaveAttribute('data', `./assets/projects/${file}.svg`);
+    await cover.focus();
+    const transform = () => cover.evaluate((node, part) => node.contentDocument.querySelector(part).getAttribute('transform'), selector);
+    const initial = await transform();
+    await expect.poll(transform).not.toBe(initial);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(track).toHaveCSS('display', 'grid');
+    await cover.scrollIntoViewIfNeeded();
+    await expect.poll(transform).toBeNull();
+    await cover.focus();
+    await page.keyboard.press('End');
+    await expect.poll(transform).not.toBeNull();
+    await page.keyboard.press('Home');
+    await expect.poll(transform).toBeNull();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
   }
 });
 
-test('FalconOS, Fundwise, and LastLight use moving Anatomy mechanisms with a static reduced-motion view', async ({ page }) => {
+test('links from both former sites still reach their content', async ({ page }) => {
   await openApp(page);
-  await expect(page.locator('#hero-title')).toHaveText('Building foragents & people.');
-  const covers = page.locator('.work-card .project-visual');
-  await expect(covers.nth(0)).toHaveAttribute('src', './assets/projects/falconos.svg');
-  await expect(covers.nth(1)).toHaveAttribute('src', './assets/projects/fundwise.svg');
-  await expect(covers.nth(5)).toHaveAttribute('src', './assets/projects/lastlight.svg');
-  for (const [file, selector] of [['falconos', '.evidence-gate'], ['fundwise', '.payout-drawer'], ['lastlight', '.player-piece']]) {
-    await page.goto(`/assets/projects/${file}.svg`);
-    const mechanism = page.locator(selector);
-    const initial = await mechanism.evaluate(node => getComputedStyle(node).transform);
-    await expect.poll(() => mechanism.evaluate(node => getComputedStyle(node).transform), { timeout: 8000 }).not.toBe(initial);
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(mechanism).toHaveCSS('animation-name', 'none');
-    await expect(mechanism).toHaveCSS('transform', 'none');
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://sarthi.fly/');
+  await expect(page.locator('#work #products, #about #experience')).toHaveCount(2);
+  await expect(page.locator('#contact h2')).toContainText('better tech.');
+  for (const url of ['https://x.com/sarthib7', 'https://github.com/Sarthib7', 'https://www.linkedin.com/in/sarthib7/']) {
+    await expect(page.locator(`footer a[href="${url}"]`)).toBeVisible();
   }
+  await page.getByRole('link', { name: 'Explore the Raptor 2 test stand' }).click();
+  await expect(page).toHaveTitle('Raptor 2');
 });
 
 test('keeps all nine projects in Selected work and uses the Sarthiii brand', async ({ page }) => {
@@ -280,4 +314,59 @@ test('carousel remeasures when upstream content changes height', async ({ page }
     work.getBoundingClientRect().top - document.querySelector('.site-header').offsetHeight
   ))).toBeLessThanOrEqual(2);
   await expect.poll(() => galleryPosition(page)).toBe(0);
+});
+
+test('the journey follows scroll in both directions and respects reduced motion', async ({ page }) => {
+  await openApp(page);
+  const jump = id => page.locator(id).evaluate(el => el.scrollIntoView({ behavior: 'instant' }));
+  const ridge = page.locator('.summit');
+  const night = page.locator('.moon');
+  await expect(ridge).toHaveCSS('opacity', '1');
+  await jump('#services');
+  await expect(page.locator('.woods')).toHaveCSS('opacity', '1');
+  await expect(ridge).toHaveCSS('opacity', '0');
+  await jump('#about');
+  await expect(page.locator('.berlin')).toHaveCSS('opacity', '1');
+  await jump('#contact');
+  await expect(page.locator('.berlin')).toHaveCSS('opacity', '0');
+  await expect(night).toHaveCSS('opacity', '1');
+  await expect(ridge).toHaveCSS('opacity', '1');
+  await jump('#main');
+  await expect(night).toHaveCSS('opacity', '0');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await jump('#services');
+  await expect(ridge).toHaveCSS('transform', 'none');
+  const sound = page.getByRole('button', { name: 'Ambient sound' });
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+  await sound.click();
+  await expect(sound).toHaveAttribute('aria-pressed', 'true');
+  await sound.click();
+  await expect(sound).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('wind and birds move without scrolling, pause and respect reduced motion', async ({ page }) => {
+  await openApp(page);
+  const sky = page.locator('.weather canvas');
+  const tree = page.locator('.summit .pine.near');
+  const pixels = () => sky.evaluate(canvas => {
+    const ctx = canvas.getContext('2d');
+    const row = ctx.getImageData(0, 0, canvas.width, Math.floor(canvas.height / 2)).data;
+    let sum = 0;
+    for (let i = 3; i < row.length; i += 4) sum += row[i];
+    return sum;
+  });
+  const sway = () => tree.evaluate(node => getComputedStyle(node).transform);
+  const first = await pixels(), initial = await sway();
+  await expect.poll(pixels).not.toBe(first);
+  await expect.poll(sway).not.toBe(initial);
+  await page.getByRole('button', { name: 'Pause scenery' }).click();
+  await expect(tree).toHaveCSS('animation-play-state', 'paused');
+  const paused = await pixels();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve)))));
+  expect(await pixels()).toBe(paused);
+  await page.getByRole('button', { name: 'Resume scenery' }).click();
+  await expect.poll(pixels).not.toBe(paused);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(tree).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.pause-scene')).toBeHidden();
 });

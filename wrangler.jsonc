@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "sarthiii-web",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-20",
+  "assets": {
+    "directory": "./dist/",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "routes": [
+    { "pattern": "sarthi.fly", "custom_domain": true },
+    { "pattern": "www.sarthi.fly", "custom_domain": true },
+    { "pattern": "icandobetter.tech", "custom_domain": true },
+    { "pattern": "www.icandobetter.tech", "custom_domain": true }
+  ]
+}
