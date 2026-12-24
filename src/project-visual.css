@@ -12,6 +12,8 @@
   }
 }
 
+html:not(.js) object.project-visual { display: none; }
+
 /* Give the instrument depth without moving its card or changing the SVG controls. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .project-visual { transition: transform 360ms cubic-bezier(.22,.68,.25,1); }

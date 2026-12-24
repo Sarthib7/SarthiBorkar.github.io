@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react';
-import art from './workflow-art.svg?raw';
+import rawArt from './workflow-art.svg?raw';
 import './anatomy.css';
 import './figure.css';
 
+// Production already ships this inline SVG in the prerendered page.
+const art = import.meta.env.SSR || import.meta.env.DEV
+  ? rawArt
+  : document.querySelector('.figure-machine')?.innerHTML;
 const stages = ['Collect', 'Process', 'Deliver'];
 
 export default function WorkflowFigure() {

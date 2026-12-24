@@ -15,9 +15,11 @@ function forwardFigureKey(event) {
 }
 
 export default function ProjectVisual({ project }) {
-  if (project.staticArt) {
-    return <img className="project-visual" src={project.media} alt="" loading="lazy" decoding="async" />;
-  }
-  return <object className="project-visual" data={project.media} type="image/svg+xml" tabIndex={0}
-    aria-label={`Interactive ${project.name} diagram`} onKeyDown={forwardFigureKey} />;
+  const image = <img className="project-visual" src={project.media} alt="" loading="lazy" decoding="async" />;
+  if (project.staticArt) return image;
+  return <>
+    <object className="project-visual" data-src={project.media} type="image/svg+xml" tabIndex={0}
+      aria-label={`Interactive ${project.name} diagram`} onKeyDown={forwardFigureKey} />
+    <noscript>{image}</noscript>
+  </>;
 }
